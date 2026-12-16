@@ -1,6 +1,8 @@
 const GAME_RULES = {
-  dlt: { mainCount: 5, mainMax: 35, specCount: 2, specMax: 12 },
-  ssq: { mainCount: 6, mainMax: 33, specCount: 1, specMax: 16 }
+  dlt: { positional: false, minNum: 1, mainCount: 5, mainMax: 35, specCount: 2, specMax: 12 },
+  ssq: { positional: false, minNum: 1, mainCount: 6, mainMax: 33, specCount: 1, specMax: 16 },
+  p3: { positional: true, minNum: 0, mainCount: 3, mainMax: 9, specCount: 0, specMax: 0 },
+  p5: { positional: true, minNum: 0, mainCount: 5, mainMax: 9, specCount: 0, specMax: 0 }
 };
 
 const CORS_HEADERS = {
@@ -11,6 +13,7 @@ const CORS_HEADERS = {
 
 function validateAndNormalizeDraws(draws, gameId) {
   const rule = GAME_RULES[gameId];
+  if (!rule) return [];
   const dedup = new Map();
   for (const item of draws) {
     if (!item || !/^\d{5,8}$/.test(String(item.issue || ''))) continue;
@@ -18,12 +21,29 @@ function validateAndNormalizeDraws(draws, gameId) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     const main = Array.isArray(item.main) ? item.main.map(Number) : [];
     const spec = Array.isArray(item.spec) ? item.spec.map(Number) : [];
+
+    if (rule.positional) {
+      if (
+        main.length !== rule.mainCount ||
+        main.some(n => !Number.isInteger(n) || n < rule.minNum || n > rule.mainMax)
+      ) {
+        continue;
+      }
+      dedup.set(String(item.issue), {
+        issue: String(item.issue),
+        date,
+        main,
+        spec: []
+      });
+      continue;
+    }
+
     const mSet = new Set(main);
     const sSet = new Set(spec);
     if (
       mSet.size !== rule.mainCount ||
       sSet.size !== rule.specCount ||
-      main.some(n => !Number.isInteger(n) || n < 1 || n > rule.mainMax) ||
+      main.some(n => !Number.isInteger(n) || n < rule.minNum || n > rule.mainMax) ||
       spec.some(n => !Number.isInteger(n) || n < 1 || n > rule.specMax)
     ) {
       continue;
@@ -39,6 +59,7 @@ function validateAndNormalizeDraws(draws, gameId) {
 }
 
 function parseSinaTrendHtml(html, gameId) {
+  const rule = GAME_RULES[gameId];
   const blocks = html.match(/<div class="issue">[\s\S]*?<\/div>/g) || [];
   const raw = [];
   for (const b of blocks) {
@@ -46,8 +67,13 @@ function parseSinaTrendHtml(html, gameId) {
     const dateM = b.match(/class="time"[^>]*>\s*(\d{4}-\d{2}-\d{2})/);
     const reds = [...b.matchAll(/class="red-ball"[^>]*>\s*(\d{1,2})\s*</g)].map(m => Number(m[1]));
     const blues = [...b.matchAll(/class="blue-ball"[^>]*>\s*(\d{1,2})\s*</g)].map(m => Number(m[1]));
-    if (issueM && dateM && reds.length && blues.length) {
-      raw.push({ issue: issueM[1], date: dateM[1], main: reds, spec: blues });
+    if (issueM && dateM && reds.length && (rule.specCount === 0 || blues.length)) {
+      raw.push({
+        issue: issueM[1],
+        date: dateM[1],
+        main: reds,
+        spec: rule.specCount === 0 ? [] : blues
+      });
     }
   }
   return validateAndNormalizeDraws(raw, gameId);
@@ -71,28 +97,34 @@ async function fetchFromSina(gameId) {
     Referer: 'https://lotto.sina.cn/'
   });
   const draws = parseSinaTrendHtml(html, gameId);
-  if (!draws.length) throw new Error('Sina empty');
+  if (!draws.length) throw new Error(`Sina ${gameId} empty`);
   return { source: 'sina-trend', draws };
+}
+
+async function fetchSportteryFallback(gameId, gameNo, count) {
+  const rule = GAME_RULES[gameId];
+  const text = await fetchText(
+    `https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=${gameNo}&provinceId=0&pageSize=${count}&isVerify=1&pageNo=1`,
+    { Origin: 'https://static.sporttery.cn', Referer: 'https://static.sporttery.cn/' }
+  );
+  const data = JSON.parse(text);
+  const raw = (data?.value?.list || []).map(item => {
+    const nums = String(item.lotteryDrawResult || '').trim().split(/\s+/).filter(Boolean).map(Number);
+    return {
+      issue: String(item.lotteryDrawNum || ''),
+      date: String(item.lotteryDrawTime || '').slice(0, 10),
+      main: nums.slice(0, rule.mainCount),
+      spec: rule.specCount > 0 ? nums.slice(rule.mainCount, rule.mainCount + rule.specCount) : []
+    };
+  });
+  const draws = validateAndNormalizeDraws(raw, gameId);
+  if (!draws.length) throw new Error(`Sporttery ${gameId} empty`);
+  return { source: 'sporttery-api', draws };
 }
 
 async function fetchDltFallback(count) {
   try {
-    const text = await fetchText(
-      `https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=${count}&isVerify=1&pageNo=1`,
-      { Origin: 'https://static.sporttery.cn', Referer: 'https://static.sporttery.cn/' }
-    );
-    const data = JSON.parse(text);
-    const raw = (data?.value?.list || []).map(item => {
-      const nums = String(item.lotteryDrawResult || '').trim().split(/\s+/).map(Number);
-      return {
-        issue: String(item.lotteryDrawNum || ''),
-        date: String(item.lotteryDrawTime || '').slice(0, 10),
-        main: nums.slice(0, 5),
-        spec: nums.slice(5, 7)
-      };
-    });
-    const draws = validateAndNormalizeDraws(raw, 'dlt');
-    if (draws.length) return { source: 'sporttery-api', draws };
+    return await fetchSportteryFallback('dlt', '85', count);
   } catch {}
 
   const html = await fetchText('https://www.fjtc.com.cn/node_309522.htm?gameType=dlt', {
@@ -138,7 +170,11 @@ async function fetchGame(gameId, count) {
     const res = await fetchFromSina(gameId);
     return { source: res.source, draws: res.draws.slice(-count) };
   } catch {
-    const res = gameId === 'dlt' ? await fetchDltFallback(count) : await fetchSsqFallback(count);
+    const res = gameId === 'dlt'
+      ? await fetchDltFallback(count)
+      : gameId === 'ssq'
+        ? await fetchSsqFallback(count)
+        : await fetchSportteryFallback(gameId, gameId === 'p3' ? '35' : '350133', count);
     return { source: res.source, draws: res.draws.slice(-count) };
   }
 }
@@ -156,11 +192,11 @@ export default {
 
     const gameParam = (url.searchParams.get('game') || 'all').toLowerCase();
     const count = Math.max(1, Math.min(100, Number(url.searchParams.get('count') || 30) || 30));
-    if (!['dlt', 'ssq', 'all'].includes(gameParam)) {
+    if (!['dlt', 'ssq', 'p3', 'p5', 'all'].includes(gameParam)) {
       return Response.json({ ok: false, error: 'Invalid game parameter' }, { status: 400, headers: CORS_HEADERS });
     }
 
-    const targets = gameParam === 'all' ? ['dlt', 'ssq'] : [gameParam];
+    const targets = gameParam === 'all' ? ['dlt', 'ssq', 'p3', 'p5'] : [gameParam];
     const settled = await Promise.allSettled(targets.map(g => fetchGame(g, count)));
     const payload = { ok: true, updatedAt: new Date().toISOString(), sources: {} };
     let anyOk = false;

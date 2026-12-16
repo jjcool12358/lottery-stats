@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
-  <title>数理彩研 · 大乐透与双色球统计学实验室</title>
+  <title>数理彩研 v2.0 · 大乐透/双色球/排列3/排列5统计学实验室</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
@@ -170,6 +170,7 @@
     .max-w-\[165px\] { max-width: 165px; }
     .max-w-\[92px\] { max-width: 92px; }
     .w-px { width: 1px; }
+    .w-2 { width: 0.5rem; }
     .w-2\.5 { width: 0.625rem; }
     .w-3\.5 { width: 0.875rem; }
     .w-6 { width: 1.5rem; }
@@ -204,6 +205,7 @@
     .mt-0\.5 { margin-top: 0.125rem; }
     .mb-1 { margin-bottom: 0.25rem; }
     .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
     .p-2 { padding: 0.5rem; }
     .p-2\.5 { padding: 0.625rem; }
     .p-3 { padding: 0.75rem; }
@@ -331,6 +333,16 @@
       color: #ffffff;
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
     }
+    .ball-main-p3 {
+      background: radial-gradient(circle at 32% 28%, #34d399 0%, #059669 58%, #047857 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28);
+    }
+    .ball-main-p5 {
+      background: radial-gradient(circle at 32% 28%, #a78bfa 0%, #7c3aed 58%, #6d28d9 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28);
+    }
 
     @keyframes ballPop {
       0% { transform: scale(0.76); opacity: 0; }
@@ -361,7 +373,7 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-[15px] font-bold leading-tight truncate">数理彩研 · 统计实验室</h1>
+            <h1 class="text-[15px] font-bold leading-tight truncate">数理彩研 v2.0 · 统计实验室</h1>
             <p class="text-xs text-[var(--muted-foreground)] leading-tight truncate">概率分布 · 假设检验 · 样本推演</p>
           </div>
         </div>
@@ -376,14 +388,22 @@
       </div>
 
       <!-- Game Segmented Switcher -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--content)] border border-[var(--border)]" role="tablist" aria-label="彩种切换">
-        <button id="btn-game-dlt" type="button" onclick="setGame('dlt')" class="min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:#2563eb"></span>
-          <span>超级大乐透</span>
+      <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--content)] border border-[var(--border)]" role="tablist" aria-label="彩种切换">
+        <button id="btn-game-dlt" type="button" onclick="setGame('dlt')" class="min-h-[38px] px-1 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:#2563eb"></span>
+          <span>大乐透</span>
         </button>
-        <button id="btn-game-ssq" type="button" onclick="setGame('ssq')" class="min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:#dc2626"></span>
+        <button id="btn-game-ssq" type="button" onclick="setGame('ssq')" class="min-h-[38px] px-1 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:#dc2626"></span>
           <span>双色球</span>
+        </button>
+        <button id="btn-game-p3" type="button" onclick="setGame('p3')" class="min-h-[38px] px-1 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:#059669"></span>
+          <span>排列3</span>
+        </button>
+        <button id="btn-game-p5" type="button" onclick="setGame('p5')" class="min-h-[38px] px-1 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:#7c3aed"></span>
+          <span>排列5</span>
         </button>
       </div>
 
@@ -535,6 +555,38 @@
       "2026048|2026-04-30|091518242833|01","2026047|2026-04-28|071621242730|07","2026046|2026-04-26|020910243133|16","2026045|2026-04-23|041115172430|15","2026044|2026-04-21|021417182230|01"
     ];
 
+    const RAW_P3_2026 = [
+      "26335|2026-12-15|509","26334|2026-12-14|789","26333|2026-12-13|614","26332|2026-12-12|957","26331|2026-12-11|439","26330|2026-12-10|155","26329|2026-12-09|311","26328|2026-12-08|182",
+      "26327|2026-12-07|970","26326|2026-12-06|215","26325|2026-12-05|532","26324|2026-12-04|322","26323|2026-12-03|527","26322|2026-12-02|925","26321|2026-12-01|493","26320|2026-11-30|957",
+      "26319|2026-11-29|972","26318|2026-11-28|504","26317|2026-11-27|553","26316|2026-11-26|140","26315|2026-11-25|402","26314|2026-11-24|843","26313|2026-11-23|036","26312|2026-11-22|771",
+      "26311|2026-11-21|840","26310|2026-11-20|162","26309|2026-11-19|033","26308|2026-11-18|362","26307|2026-11-17|067","26306|2026-11-16|032","26305|2026-11-15|260","26304|2026-11-14|290",
+      "26303|2026-11-13|286","26302|2026-11-12|982","26301|2026-11-11|544","26300|2026-11-10|398","26299|2026-11-09|170","26298|2026-11-08|597","26297|2026-11-07|777","26296|2026-11-06|320",
+      "26295|2026-11-05|291","26294|2026-11-04|329","26293|2026-11-03|811","26292|2026-11-02|446","26291|2026-11-01|276","26290|2026-10-31|039","26289|2026-10-30|299","26288|2026-10-29|415",
+      "26287|2026-10-28|154","26286|2026-10-27|218","26285|2026-10-26|613","26284|2026-10-25|677","26283|2026-10-24|258","26282|2026-10-23|647","26281|2026-10-22|983","26280|2026-10-21|864",
+      "26279|2026-10-20|471","26278|2026-10-19|583","26277|2026-10-18|278","26276|2026-10-17|906","26275|2026-10-16|206","26274|2026-10-15|361","26273|2026-10-14|703","26272|2026-10-13|890",
+      "26271|2026-10-12|622","26270|2026-10-11|641","26269|2026-10-10|067","26268|2026-10-09|300","26267|2026-10-08|216","26266|2026-10-07|121","26265|2026-10-06|954","26264|2026-10-05|592",
+      "26263|2026-09-30|171","26262|2026-09-29|273","26261|2026-09-28|538","26260|2026-09-27|449","26259|2026-09-26|379","26258|2026-09-25|137","26257|2026-09-24|493","26256|2026-09-23|690",
+      "26255|2026-09-22|764","26254|2026-09-21|069","26253|2026-09-20|893","26252|2026-09-19|190","26251|2026-09-18|237","26250|2026-09-17|985","26249|2026-09-16|872","26248|2026-09-15|126",
+      "26247|2026-09-14|051","26246|2026-09-13|286","26245|2026-09-12|125","26244|2026-09-11|620","26243|2026-09-10|915","26242|2026-09-09|244","26241|2026-09-08|050","26240|2026-09-07|579",
+      "26239|2026-09-06|470","26238|2026-09-05|361","26237|2026-09-04|950","26236|2026-09-03|173"
+    ];
+
+    const RAW_P5_2026 = [
+      "26335|2026-12-15|50908","26334|2026-12-14|78913","26333|2026-12-13|61447","26332|2026-12-12|95715","26331|2026-12-11|43943","26330|2026-12-10|15582","26329|2026-12-09|31158","26328|2026-12-08|18269",
+      "26327|2026-12-07|97011","26326|2026-12-06|21529","26325|2026-12-05|53254","26324|2026-12-04|32284","26323|2026-12-03|52735","26322|2026-12-02|92518","26321|2026-12-01|49367","26320|2026-11-30|95702",
+      "26319|2026-11-29|97277","26318|2026-11-28|50408","26317|2026-11-27|55348","26316|2026-11-26|14006","26315|2026-11-25|40227","26314|2026-11-24|84343","26313|2026-11-23|03667","26312|2026-11-22|77144",
+      "26311|2026-11-21|84057","26310|2026-11-20|16269","26309|2026-11-19|03309","26308|2026-11-18|36291","26307|2026-11-17|06747","26306|2026-11-16|03243","26305|2026-11-15|26081","26304|2026-11-14|29017",
+      "26303|2026-11-13|28672","26302|2026-11-12|98292","26301|2026-11-11|54463","26300|2026-11-10|39870","26299|2026-11-09|17029","26298|2026-11-08|59708","26297|2026-11-07|77787","26296|2026-11-06|32051",
+      "26295|2026-11-05|29129","26294|2026-11-04|32938","26293|2026-11-03|81146","26292|2026-11-02|44610","26291|2026-11-01|27624","26290|2026-10-31|03936","26289|2026-10-30|29959","26288|2026-10-29|41572",
+      "26287|2026-10-28|15448","26286|2026-10-27|21819","26285|2026-10-26|61300","26284|2026-10-25|67726","26283|2026-10-24|25845","26282|2026-10-23|64745","26281|2026-10-22|98381","26280|2026-10-21|86403",
+      "26279|2026-10-20|47184","26278|2026-10-19|58383","26277|2026-10-18|27855","26276|2026-10-17|90651","26275|2026-10-16|20666","26274|2026-10-15|36195","26273|2026-10-14|70367","26272|2026-10-13|89020",
+      "26271|2026-10-12|62246","26270|2026-10-11|64124","26269|2026-10-10|06740","26268|2026-10-09|30076","26267|2026-10-08|21621","26266|2026-10-07|12172","26265|2026-10-06|95467","26264|2026-10-05|59201",
+      "26263|2026-09-30|17142","26262|2026-09-29|27302","26261|2026-09-28|53859","26260|2026-09-27|44910","26259|2026-09-26|37902","26258|2026-09-25|13741","26257|2026-09-24|49330","26256|2026-09-23|69043",
+      "26255|2026-09-22|76425","26254|2026-09-21|06940","26253|2026-09-20|89351","26252|2026-09-19|19090","26251|2026-09-18|23771","26250|2026-09-17|98581","26249|2026-09-16|87241","26248|2026-09-15|12622",
+      "26247|2026-09-14|05198","26246|2026-09-13|28665","26245|2026-09-12|12502","26244|2026-09-11|62043","26243|2026-09-10|91553","26242|2026-09-09|24482","26241|2026-09-08|05076","26240|2026-09-07|57953",
+      "26239|2026-09-06|47061","26238|2026-09-05|36173","26237|2026-09-04|95081","26236|2026-09-03|17326"
+    ];
+
     const EXACT_AC_DIST = {
       dlt: { 0: 0.00041894, 1: 0.00155561, 2: 0.02558281, 3: 0.04528204, 4: 0.2453609, 5: 0.25960472, 6: 0.42219498 },
       ssq: { 0: 0.00008397, 1: 0.00039456, 2: 0.00279261, 3: 0.00870556, 4: 0.02955575, 5: 0.06202238, 6: 0.16690442, 7: 0.20261329, 8: 0.30656357, 9: 0.14334109, 10: 0.07702281 }
@@ -543,12 +595,14 @@
     const GAMES = {
       dlt: {
         id: 'dlt',
+        type: 'lotto',
         name: '超级大乐透',
         shortName: '大乐透',
         org: '中国体育彩票',
         schedule: '每周一、三、六 21:25 开奖',
         mainLabel: '前区',
         specLabel: '后区',
+        minNum: 1,
         mainMax: 35,
         mainCount: 5,
         specMax: 12,
@@ -562,16 +616,20 @@
         mainBallClass: 'ball-main-dlt',
         specBallClass: 'ball-spec-dlt',
         mainHex: '#2563eb',
-        specHex: '#b45309'
+        specHex: '#b45309',
+        bandRgba: 'rgba(37, 99, 235, 0.10)',
+        histRgba: 'rgba(37, 99, 235, 0.45)'
       },
       ssq: {
         id: 'ssq',
+        type: 'lotto',
         name: '双色球',
         shortName: '双色球',
         org: '中国福利彩票',
         schedule: '每周二、四、日 21:15 开奖',
         mainLabel: '红球',
         specLabel: '蓝球',
+        minNum: 1,
         mainMax: 33,
         mainCount: 6,
         specMax: 16,
@@ -585,13 +643,63 @@
         mainBallClass: 'ball-main-ssq',
         specBallClass: 'ball-spec-ssq',
         mainHex: '#dc2626',
-        specHex: '#2563eb'
+        specHex: '#2563eb',
+        bandRgba: 'rgba(220, 38, 38, 0.10)',
+        histRgba: 'rgba(220, 38, 38, 0.45)'
+      },
+      p3: {
+        id: 'p3',
+        type: 'positional',
+        name: '排列3',
+        shortName: '排列3',
+        org: '中国体育彩票',
+        schedule: '每日 21:25 开奖',
+        mainLabel: '直选位',
+        specLabel: '',
+        minNum: 0,
+        mainMax: 9,
+        mainCount: 3,
+        specMax: 0,
+        specCount: 0,
+        posLabels: ['百位', '十位', '个位'],
+        smallMax: 4,
+        totalCombos: 1000,
+        mainBallClass: 'ball-main-p3',
+        specBallClass: '',
+        mainHex: '#059669',
+        specHex: '#059669',
+        bandRgba: 'rgba(5, 150, 105, 0.14)',
+        histRgba: 'rgba(5, 150, 105, 0.45)'
+      },
+      p5: {
+        id: 'p5',
+        type: 'positional',
+        name: '排列5',
+        shortName: '排列5',
+        org: '中国体育彩票',
+        schedule: '每日 21:25 开奖',
+        mainLabel: '直选位',
+        specLabel: '',
+        minNum: 0,
+        mainMax: 9,
+        mainCount: 5,
+        specMax: 0,
+        specCount: 0,
+        posLabels: ['万位', '千位', '百位', '十位', '个位'],
+        smallMax: 4,
+        totalCombos: 100000,
+        mainBallClass: 'ball-main-p5',
+        specBallClass: '',
+        mainHex: '#7c3aed',
+        specHex: '#7c3aed',
+        bandRgba: 'rgba(124, 58, 237, 0.14)',
+        histRgba: 'rgba(124, 58, 237, 0.45)'
       }
     };
 
     const STRATEGIES = [
-      { id: 'balanced', name: '均衡形态', short: '均衡', desc: '在和值均值±1σ、主流奇偶比与高AC复杂度区间内进行均匀拒绝采样。' },
-      { id: 'hot_ema', name: '热号动量', short: '热号', desc: '按指数衰减权重 (λ=0.94) 对近期高频号加权无放回抽样（含平滑先验）。' },
+      { id: 'balanced', name: '均衡形态', short: '均衡', desc: '在和值均值±1σ与主流形态区间内进行均匀拒绝采样。' },
+      { id: 'hot_ema', name: '热号动量', short: '热号', desc: '按指数衰减权重 (λ=0.94) 对近期高频号加权抽样（含平滑先验）。' },
       { id: 'cold_reversion', name: '冷号回补', short: '冷号', desc: '按“当前遗漏 / 理论期望间距”构造回补权重，演示均值回归假说。' },
       { id: 'markov', name: '马尔可夫', short: '转移', desc: '基于最新一期开奖号构造含拉普拉斯平滑的一阶条件转移矩阵采样。' },
       { id: 'uniform', name: '真随机基准', short: '随机', desc: '使用密码学伪随机源 (crypto.getRandomValues) 进行严格等概率无偏抽样。' }
@@ -601,6 +709,7 @@
     // 2. MATHEMATICAL & STATISTICAL ENGINE
     // =========================================================================
     function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatBallNum(n, game) { return game && game.type === 'positional' ? String(n) : pad2(n); }
 
     function parseCompactDraws(lines, mainCount, specCount) {
       const parsed = [];
@@ -621,6 +730,22 @@
       return parsed;
     }
 
+    function parseCompactPositional(lines, count) {
+      const parsed = [];
+      for (const raw of lines) {
+        const parts = String(raw).trim().split('|');
+        if (parts.length < 3 || parts.length > 4) continue;
+        const issue = parts[0].trim();
+        const date = parts[1].trim();
+        const digitsStr = parts[2].trim();
+        if (!/^\d{5,8}$/.test(issue) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || digitsStr.length !== count || !/^\d+$/.test(digitsStr)) continue;
+        const main = digitsStr.split('').map(ch => parseInt(ch, 10));
+        parsed.push({ issue, date, main, spec: [] });
+      }
+      parsed.sort((a, b) => Number(a.issue) - Number(b.issue));
+      return parsed;
+    }
+
     function comb(n, k) {
       if (k < 0 || k > n) return 0;
       if (k === 0 || k === n) return 1;
@@ -635,9 +760,84 @@
       return (comb(M, j) * comb(N - M, k - j)) / comb(N, k);
     }
 
+    function classifyPositionalPattern(digits) {
+      const counts = new Map();
+      for (const d of digits) counts.set(d, (counts.get(d) || 0) + 1);
+      const freq = [...counts.values()].sort((a, b) => b - a);
+      if (digits.length === 3) {
+        if (freq[0] === 3) return { id: 'leopard', label: '豹子' };
+        if (freq[0] === 2) return { id: 'group3', label: '组三' };
+        return { id: 'group6', label: '组六' };
+      }
+      if (freq[0] === 1) return { id: 'all_diff', label: '全异' };
+      if (freq[0] === 2 && freq[1] === 1) return { id: 'one_pair', label: '一对' };
+      if (freq[0] === 2 && freq[1] === 2) return { id: 'two_pair', label: '两对' };
+      if (freq[0] === 3 && freq[1] === 1) return { id: 'three_kind', label: '三条' };
+      return { id: 'high_dup', label: '葫芦/炸弹+' };
+    }
+
     const TH_CACHE = {};
     function theoreticalStats(game) {
       if (TH_CACHE[game.id]) return TH_CACHE[game.id];
+
+      if (game.type === 'positional') {
+        const k = game.mainCount;
+        const sumMean = 4.5 * k;
+        const sumStd = Math.sqrt(k * 8.25);
+        const totalPow = Math.pow(10, k);
+        const spanDist = [];
+        for (let s = 0; s <= 9; s++) {
+          const p = s === 0
+            ? 10 / totalPow
+            : ((10 - s) * (Math.pow(s + 1, k) - 2 * Math.pow(s, k) + Math.pow(s - 1, k))) / totalPow;
+          spanDist.push({ span: s, p });
+        }
+        const spanMean = spanDist.reduce((acc, it) => acc + it.span * it.p, 0);
+        const repeatMean = k * 0.1;
+        const consecutiveProb = k === 3 ? 0.438 : 0.8139;
+        const expectedGapPos = 9.0;
+        const pAny = 1 - Math.pow(0.9, k);
+        const expectedGapMain = (1 - pAny) / pAny;
+        const pow2 = Math.pow(2, k);
+        const oddDist = [];
+        const sizeDist = [];
+        for (let j = 0; j <= k; j++) {
+          const p = comb(k, j) / pow2;
+          oddDist.push({ label: `${j}:${k - j}`, p });
+          sizeDist.push({ label: `${j}:${k - j}`, p });
+        }
+        const fact = [1, 1, 2, 6, 24, 120];
+        const modMap = new Map();
+        for (let a = 0; a <= k; a++) {
+          for (let b = 0; b <= k - a; b++) {
+            const c = k - a - b;
+            const p = (fact[k] / (fact[a] * fact[b] * fact[c])) * Math.pow(0.4, a) * Math.pow(0.3, b) * Math.pow(0.3, c);
+            modMap.set(`${a}:${b}:${c}`, p);
+          }
+        }
+        const patternDist = k === 3
+          ? [
+              { id: 'group6', label: '组六 (3不同)', p: 0.72 },
+              { id: 'group3', label: '组三 (含1对)', p: 0.27 },
+              { id: 'leopard', label: '豹子 (3同号)', p: 0.01 }
+            ]
+          : [
+              { id: 'one_pair', label: '一对 (2+1+1+1)', p: 0.504 },
+              { id: 'all_diff', label: '全异 (5不同)', p: 0.3024 },
+              { id: 'two_pair', label: '两对 (2+2+1)', p: 0.108 },
+              { id: 'three_kind', label: '三条 (3+1+1)', p: 0.072 },
+              { id: 'high_dup', label: '葫芦/四五条', p: 0.0136 }
+            ];
+        const sumTailDist = Array.from({ length: 10 }, (_, t) => ({ tail: t, label: `和尾 ${t}`, p: 0.1 }));
+
+        TH_CACHE[game.id] = {
+          sumMean, sumStd, spanMean, repeatMean, consecutiveProb,
+          expectedGapMain, expectedGapPos,
+          oddDist, sizeDist, modMap, spanDist, patternDist, sumTailDist
+        };
+        return TH_CACHE[game.id];
+      }
+
       const N = game.mainMax;
       const k = game.mainCount;
       const S = game.specMax;
@@ -705,6 +905,40 @@
       const main = draw.main;
       const sum = main.reduce((a, b) => a + b, 0);
       const zSum = (sum - th.sumMean) / th.sumStd;
+
+      if (game.type === 'positional') {
+        const span = Math.max(...main) - Math.min(...main);
+        let odd = 0, small = 0;
+        const mod012 = [0, 0, 0];
+        for (const x of main) {
+          if (x % 2 === 1) odd++;
+          if (x <= game.smallMax) small++;
+          mod012[x % 3]++;
+        }
+        const even = main.length - odd;
+        const big = main.length - small;
+        const uniqSorted = [...new Set(main)].sort((a, b) => a - b);
+        let consecutivePairs = 0;
+        for (let i = 1; i < uniqSorted.length; i++) {
+          if (uniqSorted[i] === uniqSorted[i - 1] + 1) consecutivePairs++;
+        }
+        let repeatCount = 0;
+        if (prevDraw && Array.isArray(prevDraw.main)) {
+          for (let i = 0; i < main.length; i++) {
+            if (main[i] === prevDraw.main[i]) repeatCount++;
+          }
+        }
+        const pat = classifyPositionalPattern(main);
+        return {
+          sum, sumTail: sum % 10, zSum, span, odd, even, small, big,
+          mod012, consecutivePairs,
+          hasConsecutive: consecutivePairs > 0,
+          repeatCount,
+          patternId: pat.id,
+          patternLabel: pat.label
+        };
+      }
+
       const span = main[main.length - 1] - main[0];
       let odd = 0, small = 0;
       const zones = [0, 0, 0];
@@ -769,6 +1003,55 @@
           num, count, rate, expected, zScore, temp,
           currentOmission, maxOmission, avgOmission,
           hasAppeared: count > 0,
+          expectedGap, desireRatio,
+          recentIssues: issues.slice(-5).reverse()
+        });
+      }
+      return stats;
+    }
+
+    function computePositionalStats(draws, game, posIdx = 'all') {
+      const T = draws.length;
+      const k = game.mainCount;
+      const isAll = posIdx === 'all';
+      const pAny = 1 - Math.pow(0.9, k);
+      const expectedGap = isAll ? (1 - pAny) / pAny : 9.0;
+      const expected = isAll ? 0.1 * k * T : 0.1 * T;
+      const sd = Math.sqrt(Math.max((isAll ? k : 1) * T * 0.09, 1e-9));
+      const stats = [];
+
+      for (let digit = 0; digit <= 9; digit++) {
+        let count = 0;
+        let appearDraws = 0;
+        let run = 0;
+        let maxOmission = 0;
+        const issues = [];
+        for (let i = 0; i < T; i++) {
+          const d = draws[i];
+          const hitsInDraw = isAll
+            ? d.main.filter(x => x === digit).length
+            : (d.main[posIdx] === digit ? 1 : 0);
+          if (hitsInDraw > 0) {
+            count += hitsInDraw;
+            appearDraws++;
+            if (run > maxOmission) maxOmission = run;
+            run = 0;
+            issues.push(d.issue);
+          } else {
+            run++;
+          }
+        }
+        const currentOmission = run;
+        if (currentOmission > maxOmission) maxOmission = currentOmission;
+        const avgOmission = appearDraws > 0 ? (T - appearDraws) / appearDraws : T;
+        const rate = T > 0 ? count / (isAll ? k * T : T) : 0;
+        const zScore = (count - expected) / sd;
+        const temp = zScore >= 0.8 ? 'hot' : (zScore <= -0.8 ? 'cold' : 'warm');
+        const desireRatio = avgOmission > 0 ? currentOmission / Math.max(avgOmission, 0.5) : 0;
+        stats.push({
+          num: digit, count, rate, expected, zScore, temp,
+          currentOmission, maxOmission, avgOmission,
+          hasAppeared: appearDraws > 0,
           expectedGap, desireRatio,
           recentIssues: issues.slice(-5).reverse()
         });
@@ -851,6 +1134,16 @@
       return { stat, df, pValue, expected: E };
     }
 
+    function chiSquareMultinomial(counts, totalTrials, categories = 10) {
+      const E = totalTrials / categories;
+      if (E <= 0) return { stat: 0, df: categories - 1, pValue: 1, expected: 0 };
+      let stat = 0;
+      for (const c of counts) stat += ((c - E) * (c - E)) / E;
+      const df = categories - 1;
+      const pValue = chiSquarePValue(stat, df);
+      return { stat, df, pValue, expected: E };
+    }
+
     function lag1Autocorrelation(series) {
       const n = series.length;
       if (n < 4) return { r: 0, bound: 1, significant: false };
@@ -873,6 +1166,23 @@
         for (let i = 0; i < arr.length; i++) {
           for (let j = i + 1; j < arr.length; j++) {
             const key = `${pad2(arr[i])}-${pad2(arr[j])}`;
+            counts.set(key, (counts.get(key) || 0) + 1);
+          }
+        }
+      }
+      return [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, topN)
+        .map(([pair, count]) => ({ pair, count }));
+    }
+
+    function coOccurrenceDigitPairs(draws, topN = 8) {
+      const counts = new Map();
+      for (const d of draws) {
+        const uniq = [...new Set(d.main)].sort((a, b) => a - b);
+        for (let i = 0; i < uniq.length; i++) {
+          for (let j = i + 1; j < uniq.length; j++) {
+            const key = `${uniq[i]}-${uniq[j]}`;
             counts.set(key, (counts.get(key) || 0) + 1);
           }
         }
@@ -937,6 +1247,99 @@
       return chosen.sort((a, b) => a - b);
     }
 
+    function uniformPositionalSample(k, locked = [], excluded = [], fast = false) {
+      const exSet = new Set(excluded);
+      const allowed = [];
+      for (let d = 0; d <= 9; d++) if (!exSet.has(d)) allowed.push(d);
+      if (allowed.length === 0) {
+        for (let d = 0; d <= 9; d++) allowed.push(d);
+      }
+      const out = new Array(k).fill(null);
+      const lockPool = locked.filter(d => allowed.includes(d));
+      const freeSlots = Array.from({ length: k }, (_, i) => i);
+      for (const d of lockPool) {
+        if (freeSlots.length === 0) break;
+        const pick = Math.floor(randFloat(fast) * freeSlots.length);
+        const pos = freeSlots.splice(pick, 1)[0];
+        out[pos] = d;
+      }
+      for (let p = 0; p < k; p++) {
+        if (out[p] === null) out[p] = allowed[Math.floor(randFloat(fast) * allowed.length)];
+      }
+      return out;
+    }
+
+    function weightedPositionalSample(posW, k, locked = [], excluded = [], fast = false) {
+      const exSet = new Set(excluded);
+      const allowed = [];
+      for (let d = 0; d <= 9; d++) if (!exSet.has(d)) allowed.push(d);
+      if (allowed.length === 0) {
+        for (let d = 0; d <= 9; d++) allowed.push(d);
+      }
+      const out = new Array(k).fill(null);
+      const lockPool = locked.filter(d => allowed.includes(d));
+      const freeSlots = Array.from({ length: k }, (_, i) => i);
+      for (const d of lockPool) {
+        if (freeSlots.length === 0) break;
+        const pick = Math.floor(randFloat(fast) * freeSlots.length);
+        const pos = freeSlots.splice(pick, 1)[0];
+        out[pos] = d;
+      }
+      for (let p = 0; p < k; p++) {
+        if (out[p] !== null) continue;
+        const weights = posW[p];
+        let total = 0;
+        for (const d of allowed) total += Math.max(weights[d], 1e-6);
+        let r = randFloat(fast) * total;
+        let chosen = allowed[allowed.length - 1];
+        for (const d of allowed) {
+          r -= Math.max(weights[d], 1e-6);
+          if (r <= 0) { chosen = d; break; }
+        }
+        out[p] = chosen;
+      }
+      return out;
+    }
+
+    function computePositionalModelWeights(draws, game, strategy) {
+      const T = draws.length;
+      const k = game.mainCount;
+      const posW = Array.from({ length: k }, () => new Array(10).fill(1));
+      if (strategy === 'hot_ema') {
+        const lambda = 0.94;
+        for (let p = 0; p < k; p++) {
+          const raw = new Array(10).fill(0);
+          for (let t = 0; t < T; t++) {
+            const decay = Math.pow(lambda, T - 1 - t);
+            raw[draws[t].main[p]] += decay;
+          }
+          const mean = raw.reduce((a, b) => a + b, 0) / 10 || 1;
+          for (let d = 0; d <= 9; d++) posW[p][d] = raw[d] + 0.35 * mean;
+        }
+      } else if (strategy === 'cold_reversion') {
+        for (let p = 0; p < k; p++) {
+          const pStats = computePositionalStats(draws, game, p);
+          for (let d = 0; d <= 9; d++) {
+            posW[p][d] = 1 + 0.7 * Math.min(pStats[d].currentOmission / 9.0, 3.5);
+          }
+        }
+      } else if (strategy === 'markov') {
+        for (let p = 0; p < k; p++) {
+          const counts = new Array(10).fill(1);
+          if (T >= 2) {
+            const lastDigit = draws[T - 1].main[p];
+            for (let t = 0; t < T - 1; t++) {
+              if (draws[t].main[p] === lastDigit) {
+                counts[draws[t + 1].main[p]] += 1;
+              }
+            }
+          }
+          posW[p] = counts;
+        }
+      }
+      return posW;
+    }
+
     function computeModelWeights(draws, game, strategy) {
       const T = draws.length;
       const mainItems = Array.from({ length: game.mainMax }, (_, i) => i + 1);
@@ -989,6 +1392,35 @@
       const sumMin = options.sumMin ?? Math.round(th.sumMean - th.sumStd);
       const sumMax = options.sumMax ?? Math.round(th.sumMean + th.sumStd);
 
+      if (game.type === 'positional') {
+        if (strategy === 'uniform') {
+          return { main: uniformPositionalSample(game.mainCount, locked, excluded, fast), spec: [] };
+        }
+        if (strategy === 'balanced') {
+          const allowedOdd = game.mainCount === 3 ? [1, 2] : [2, 3];
+          const outlierPat = game.mainCount === 3 ? 'leopard' : 'high_dup';
+          let bestCand = null;
+          let bestScore = Infinity;
+          for (let attempt = 0; attempt < 400; attempt++) {
+            const cand = uniformPositionalSample(game.mainCount, locked, excluded, fast);
+            const sum = cand.reduce((a, b) => a + b, 0);
+            const odd = cand.filter(x => x % 2 === 1).length;
+            const pat = classifyPositionalPattern(cand);
+            if (sum >= sumMin && sum <= sumMax && allowedOdd.includes(odd) && pat.id !== outlierPat) {
+              return { main: cand, spec: [] };
+            }
+            const sumPen = sum < sumMin ? sumMin - sum : (sum > sumMax ? sum - sumMax : 0);
+            const oddPen = allowedOdd.includes(odd) ? 0 : 12;
+            const patPen = pat.id === outlierPat ? 15 : 0;
+            const score = sumPen + oddPen + patPen;
+            if (score < bestScore) { bestScore = score; bestCand = cand; }
+          }
+          return { main: bestCand || uniformPositionalSample(game.mainCount, locked, excluded, fast), spec: [] };
+        }
+        const posW = options.precomputedWeights || computePositionalModelWeights(draws, game, strategy);
+        return { main: weightedPositionalSample(posW, game.mainCount, locked, excluded, fast), spec: [] };
+      }
+
       if (strategy === 'uniform') {
         return {
           main: uniformSample(game.mainMax, game.mainCount, locked, excluded, fast),
@@ -1031,6 +1463,57 @@
       const startIdx = Math.max(20, draws.length - evalCount);
       const actualEval = Math.max(0, draws.length - startIdx);
       const results = [];
+
+      if (game.type === 'positional') {
+        const k = game.mainCount;
+        for (const strat of STRATEGIES) {
+          let totalPosHits = 0, totalGroupHits = 0, ge2Pos = 0, bestPos = 0, bestGroup = 0, totalTickets = 0;
+          const needsWeights = strat.id === 'hot_ema' || strat.id === 'cold_reversion' || strat.id === 'markov';
+          for (let t = startIdx; t < draws.length; t++) {
+            const train = draws.slice(0, t);
+            const target = draws[t];
+            const tCounts = new Array(10).fill(0);
+            for (const x of target.main) tCounts[x]++;
+            const precomputedWeights = needsWeights ? computePositionalModelWeights(train, game, strat.id) : null;
+            for (let tr = 0; tr < trialsPerDraw; tr++) {
+              const pred = generateCombo(train, game, strat.id, { precomputedWeights, fastRng: true });
+              let posHit = 0;
+              const pCounts = new Array(10).fill(0);
+              for (let p = 0; p < k; p++) {
+                if (pred.main[p] === target.main[p]) posHit++;
+                pCounts[pred.main[p]]++;
+              }
+              let groupHit = 0;
+              for (let d = 0; d <= 9; d++) groupHit += Math.min(pCounts[d], tCounts[d]);
+              totalPosHits += posHit;
+              totalGroupHits += groupHit;
+              if (posHit >= 2) ge2Pos++;
+              if (posHit > bestPos || (posHit === bestPos && groupHit > bestGroup)) {
+                bestPos = posHit;
+                bestGroup = groupHit;
+              }
+              totalTickets++;
+            }
+          }
+          results.push({
+            id: strat.id, name: strat.name, short: strat.short,
+            avgMainHits: totalTickets > 0 ? totalPosHits / totalTickets : 0,
+            avgSpecHits: totalTickets > 0 ? totalGroupHits / totalTickets : 0,
+            ge3MainRate: totalTickets > 0 ? ge2Pos / totalTickets : 0,
+            bestMatch: `${bestPos}位(组${bestGroup})`,
+            evalDraws: actualEval, totalTickets
+          });
+        }
+        return {
+          isPositional: true,
+          evalDraws: actualEval,
+          trialsPerDraw,
+          theoMainMean: 0.1 * k,
+          theoSpecMean: 0,
+          results
+        };
+      }
+
       for (const strat of STRATEGIES) {
         let totalMainHits = 0, totalSpecHits = 0, ge3Main = 0, bestMain = 0, bestSpec = 0, totalTickets = 0;
         const needsWeights = strat.id === 'hot_ema' || strat.id === 'cold_reversion' || strat.id === 'markov';
@@ -1063,6 +1546,7 @@
         });
       }
       return {
+        isPositional: false,
         evalDraws: actualEval,
         trialsPerDraw,
         theoMainMean: (game.mainCount * game.mainCount) / game.mainMax,
@@ -1076,7 +1560,9 @@
     // =========================================================================
     const BASE_DATA = {
       dlt: parseCompactDraws(RAW_DLT_2026, 5, 2),
-      ssq: parseCompactDraws(RAW_SSQ_2026, 6, 1)
+      ssq: parseCompactDraws(RAW_SSQ_2026, 6, 1),
+      p3: parseCompactPositional(RAW_P3_2026, 3),
+      p5: parseCompactPositional(RAW_P5_2026, 5)
     };
 
     const state = {
@@ -1085,6 +1571,7 @@
       tab: 'overview',
       trendSub: 'matrix',
       trendZone: 'main',
+      trendPos: 'all',
       omissionSort: 'num',
       showOmissionNums: true,
       showTrendLine: true,
@@ -1103,10 +1590,10 @@
       isSyncing: false,
       lastSyncStatus: '',
       syncNotice: '',
-      simData: { dlt: null, ssq: null },
-      customAdds: { dlt: [], ssq: [] },
+      simData: { dlt: null, ssq: null, p3: null, p5: null },
+      customAdds: { dlt: [], ssq: [], p3: [], p5: [] },
       generatedHistory: [],
-      backtestResult: { dlt: null, ssq: null }
+      backtestResult: { dlt: null, ssq: null, p3: null, p5: null }
     };
 
     function loadCustomAdds() {
@@ -1114,7 +1601,14 @@
         const raw = localStorage.getItem('lottery_stats_custom_v1');
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.dlt) && Array.isArray(parsed.ssq)) state.customAdds = parsed;
+        if (parsed && typeof parsed === 'object') {
+          state.customAdds = {
+            dlt: Array.isArray(parsed.dlt) ? parsed.dlt : [],
+            ssq: Array.isArray(parsed.ssq) ? parsed.ssq : [],
+            p3: Array.isArray(parsed.p3) ? parsed.p3 : [],
+            p5: Array.isArray(parsed.p5) ? parsed.p5 : []
+          };
+        }
       } catch (e) {}
     }
 
@@ -1174,20 +1668,27 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
         const main = Array.isArray(raw.main) ? raw.main.map(Number) : [];
         const spec = Array.isArray(raw.spec) ? raw.spec.map(Number) : [];
-        const ms = new Set(main);
-        const ss = new Set(spec);
-        if (
-          ms.size !== game.mainCount || ss.size !== game.specCount ||
-          main.some(n => !Number.isInteger(n) || n < 1 || n > game.mainMax) ||
-          spec.some(n => !Number.isInteger(n) || n < 1 || n > game.specMax)
-        ) continue;
 
-        const clean = {
-          issue,
-          date,
-          main: [...ms].sort((a, b) => a - b),
-          spec: [...ss].sort((a, b) => a - b)
-        };
+        let clean;
+        if (game.type === 'positional') {
+          if (main.length !== game.mainCount || main.some(n => !Number.isInteger(n) || n < 0 || n > 9)) continue;
+          clean = { issue, date, main, spec: [] };
+        } else {
+          const ms = new Set(main);
+          const ss = new Set(spec);
+          if (
+            ms.size !== game.mainCount || ss.size !== game.specCount ||
+            main.some(n => !Number.isInteger(n) || n < 1 || n > game.mainMax) ||
+            spec.some(n => !Number.isInteger(n) || n < 1 || n > game.specMax)
+          ) continue;
+          clean = {
+            issue,
+            date,
+            main: [...ms].sort((a, b) => a - b),
+            spec: [...ss].sort((a, b) => a - b)
+          };
+        }
+
         const baseHit = baseMap.get(issue);
         if (baseHit && baseHit.main.join(',') === clean.main.join(',') && baseHit.spec.join(',') === clean.spec.join(',')) {
           continue;
@@ -1213,7 +1714,9 @@
         const s = String(chunk || '').trim();
         if (!s) return null;
         if (s.includes('|')) {
-          const p = parseCompactDraws([s], game.mainCount, game.specCount);
+          const p = game.type === 'positional'
+            ? parseCompactPositional([s], game.mainCount)
+            : parseCompactDraws([s], game.mainCount, game.specCount);
           if (p.length === 1) return p[0];
         }
 
@@ -1229,6 +1732,26 @@
         let date = todayStr;
         const dateM = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
         if (dateM) date = `${dateM[1]}-${pad2(Number(dateM[2]))}-${pad2(Number(dateM[3]))}`;
+
+        if (game.type === 'positional') {
+          const cleanedPos = s
+            .replace(/(?:超级)?大乐透|双色球|排列\s*[35三五]/gi, ' ')
+            .replace(/第?\s*\d{5,8}\s*期/g, ' ')
+            .replace(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/g, ' ')
+            .replace(/\d{1,2}:\d{2}(?::\d{2})?/g, ' ')
+            .replace(/(?:奖池|一等奖|二等奖|三等奖|本期销量|下期|全国|销售|金额|单注奖金|滚存|中奖注数)[\s\S]*/g, ' ')
+            .replace(new RegExp(`^\\s*${issue}\\b`), ' ');
+
+          const compactPosM = cleanedPos.match(new RegExp(`(?<!\\d)(\\d{${game.mainCount}})(?!\\d)`));
+          if (compactPosM) {
+            return { issue, date, main: compactPosM[1].split('').map(Number), spec: [] };
+          }
+          const digitTokens = (cleanedPos.match(/(?<!\d)\d(?!\d)/g) || []).map(Number);
+          if (digitTokens.length >= game.mainCount) {
+            return { issue, date, main: digitTokens.slice(0, game.mainCount), spec: [] };
+          }
+          return null;
+        }
 
         const mainLbl = game.id === 'dlt' ? /前区([\s\S]*?)后区([\s\S]*)/ : /红球([\s\S]*?)蓝球([\s\S]*)/;
         const lblM = s.match(mainLbl);
@@ -1327,14 +1850,24 @@
     function generateMonteCarloDataset(game, count = 100) {
       const list = [];
       const baseDate = new Date('2026-04-20T00:00:00Z');
+      const stepDays = game.type === 'positional' ? 1 : 2;
       for (let i = 0; i < count; i++) {
-        const dt = new Date(baseDate.getTime() + i * 2 * 86400000);
-        list.push({
-          issue: `MC${String(i + 1).padStart(3, '0')}`,
-          date: dt.toISOString().slice(0, 10),
-          main: uniformSample(game.mainMax, game.mainCount),
-          spec: uniformSample(game.specMax, game.specCount)
-        });
+        const dt = new Date(baseDate.getTime() + i * stepDays * 86400000);
+        if (game.type === 'positional') {
+          list.push({
+            issue: `MC${String(i + 1).padStart(3, '0')}`,
+            date: dt.toISOString().slice(0, 10),
+            main: uniformPositionalSample(game.mainCount),
+            spec: []
+          });
+        } else {
+          list.push({
+            issue: `MC${String(i + 1).padStart(3, '0')}`,
+            date: dt.toISOString().slice(0, 10),
+            main: uniformSample(game.mainMax, game.mainCount),
+            spec: uniformSample(game.specMax, game.specCount)
+          });
+        }
       }
       return list;
     }
@@ -1408,6 +1941,24 @@
     function renderBallsRow(main, spec, game, size = 'md', animate = false) {
       const cls = size === 'sm' ? 'w-7 h-7 text-xs' : 'w-[34px] h-[34px] text-[14px]';
       const anim = animate ? 'animate-ball' : '';
+      if (game.type === 'positional') {
+        let html = '<div class="flex items-center flex-wrap gap-2">';
+        main.forEach((n, idx) => {
+          const delay = animate ? `style="animation-delay:${idx * 35}ms"` : '';
+          const posLbl = (game.posLabels && game.posLabels[idx]) || '';
+          if (size === 'md' && posLbl) {
+            html += `<div class="flex flex-col items-center gap-0.5 shrink-0">
+              <span class="${cls} ${game.mainBallClass} ${anim} rounded-full font-bold tabular-nums inline-flex items-center justify-center" ${delay}>${n}</span>
+              <span class="text-xs text-[var(--muted-foreground)]">${posLbl}</span>
+            </div>`;
+          } else {
+            html += `<span class="${cls} ${game.mainBallClass} ${anim} rounded-full font-bold tabular-nums inline-flex items-center justify-center shrink-0" ${delay}>${n}</span>`;
+          }
+        });
+        html += '</div>';
+        return html;
+      }
+
       let html = '<div class="flex items-center flex-wrap gap-1.5">';
       main.forEach((n, idx) => {
         const delay = animate ? `style="animation-delay:${idx * 35}ms"` : '';
@@ -1426,14 +1977,15 @@
     // 5. NAVIGATION & TOP HEADER UPDATES
     // =========================================================================
     function updateChrome() {
-      const isDlt = state.gameId === 'dlt';
       const activeBtn = 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]';
       const idleBtn = 'text-[var(--muted-foreground)] border border-transparent';
 
-      document.getElementById('btn-game-dlt').className =
-        `min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${isDlt ? activeBtn : idleBtn}`;
-      document.getElementById('btn-game-ssq').className =
-        `min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${!isDlt ? activeBtn : idleBtn}`;
+      for (const gid of ['dlt', 'ssq', 'p3', 'p5']) {
+        const btn = document.getElementById(`btn-game-${gid}`);
+        if (btn) {
+          btn.className = `min-h-[38px] px-1 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${state.gameId === gid ? activeBtn : idleBtn}`;
+        }
+      }
 
       for (const w of [20, 50, 100]) {
         const el = document.getElementById(`btn-win-${w}`);
@@ -1473,11 +2025,17 @@
     }
 
     function setGame(gameId) {
-      if (state.gameId === gameId) return;
+      if (state.gameId === gameId || !GAMES[gameId]) return;
       state.gameId = gameId;
       state.selectedBall = null;
+      state.trendPos = 'all';
       state.lockedMain = [];
       state.excludedMain = [];
+      const isPos = GAMES[gameId].type === 'positional';
+      const validShapes = isPos
+        ? ['odd', 'size', 'pattern', 'mod', 'tail', 'span']
+        : ['odd', 'size', 'zone', 'mod', 'ac', 'span'];
+      if (!validShapes.includes(state.statsShape)) state.statsShape = 'odd';
       const th = theoreticalStats(GAMES[gameId]);
       state.sumMin = Math.round(th.sumMean - th.sumStd);
       state.sumMax = Math.round(th.sumMean + th.sumStd);
@@ -1509,44 +2067,123 @@
       const latest = allDraws[allDraws.length - 1];
       const prev = allDraws.length >= 2 ? allDraws[allDraws.length - 2] : null;
       const latestAna = analyzeDraw(latest, prev, game);
+      const isPos = game.type === 'positional';
 
       let sumTotal = 0, consecHits = 0, repeatTotal = 0;
-      const mainCounts = new Array(game.mainMax).fill(0);
+      const mainCounts = new Array(isPos ? 10 : game.mainMax).fill(0);
+      let p3DupHits = 0, p5AllDiffHits = 0;
+
       for (let i = 0; i < winDraws.length; i++) {
         const d = winDraws[i];
         const a = analyzeDraw(d, i > 0 ? winDraws[i - 1] : null, game);
         sumTotal += a.sum;
         if (a.hasConsecutive) consecHits++;
         if (i > 0) repeatTotal += a.repeatCount;
-        for (const x of d.main) mainCounts[x - 1]++;
+        for (const x of d.main) mainCounts[isPos ? x : x - 1]++;
+        if (isPos) {
+          if (a.patternId === 'group3' || a.patternId === 'leopard') p3DupHits++;
+          if (a.patternId === 'all_diff') p5AllDiffHits++;
+        }
       }
       const meanSum = sumTotal / winDraws.length;
-      const chiMain = chiSquareUniformity(mainCounts, winDraws.length, game.mainMax, game.mainCount);
-      const mainStats = computeNumberStats(winDraws, game.mainMax, game.mainCount, 'main');
-      const maxOmitBall = [...mainStats].sort((a, b) => b.currentOmission - a.currentOmission || a.num - b.num)[0];
+      const chiMain = isPos
+        ? chiSquareMultinomial(mainCounts, winDraws.length * game.mainCount, 10)
+        : chiSquareUniformity(mainCounts, winDraws.length, game.mainMax, game.mainCount);
+
+      let omitSummaryHtml = '';
+      if (isPos) {
+        let maxPosOmit = { posLabel: game.posLabels[0], num: 0, currentOmission: -1 };
+        for (let p = 0; p < game.mainCount; p++) {
+          const pStats = computePositionalStats(winDraws, game, p);
+          for (const s of pStats) {
+            if (s.currentOmission > maxPosOmit.currentOmission) {
+              maxPosOmit = { posLabel: game.posLabels[p], num: s.num, currentOmission: s.currentOmission };
+            }
+          }
+        }
+        omitSummaryHtml = `
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">单位置最大当前遗漏</div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${maxPosOmit.posLabel}</span>
+              <span class="w-7 h-7 rounded-full ${game.mainBallClass} text-xs font-bold tabular-nums inline-flex items-center justify-center">${maxPosOmit.num}</span>
+              <span class="text-lg font-bold tabular-nums">${maxPosOmit.currentOmission} 期</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">单位置理论期望 ${th.expectedGapPos.toFixed(1)} 期</div>
+          </div>
+        `;
+      } else {
+        const mainStats = computeNumberStats(winDraws, game.mainMax, game.mainCount, 'main');
+        const maxOmitBall = [...mainStats].sort((a, b) => b.currentOmission - a.currentOmission || a.num - b.num)[0];
+        omitSummaryHtml = `
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">窗口最大当前遗漏</div>
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full ${game.mainBallClass} text-xs font-bold tabular-nums inline-flex items-center justify-center">${pad2(maxOmitBall.num)}</span>
+              <span class="text-lg font-bold tabular-nums">${maxOmitBall.currentOmission} 期</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">理论期望间距 ${th.expectedGapMain.toFixed(1)} 期</div>
+          </div>
+        `;
+      }
+
       const obsConsecRate = consecHits / winDraws.length;
       const obsRepeatMean = winDraws.length > 1 ? repeatTotal / (winDraws.length - 1) : 0;
-
       const chiConclusion = chiMain.pValue >= 0.05
         ? '无法拒绝均匀随机原假设'
         : '短期波动偏离均匀假设 (p<0.05)';
+      const probDisplay = game.totalCombos >= 1e6
+        ? `1 / ${(game.totalCombos / 1e6).toFixed(2)}M`
+        : `1 / ${game.totalCombos.toLocaleString('en-US')}`;
 
-      document.getElementById('tab-overview').innerHTML = `
-        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
-          <span class="font-semibold text-[var(--foreground)]">统计学研究声明：</span>本工具仅从组合数学与概率论角度统计分析历史号码分布特征，不构成任何购彩或投资建议。每次开奖均为物理独立的随机过程。
-        </div>
+      const fourthKpiHtml = isPos
+        ? (game.id === 'p3'
+            ? `<div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+                 <div class="text-xs text-[var(--muted-foreground)]">组三/豹子比例 (实测/理论)</div>
+                 <div class="text-lg font-bold tabular-nums">${((p3DupHits / winDraws.length) * 100).toFixed(1)}%</div>
+                 <div class="text-xs text-[var(--muted-foreground)] tabular-nums">独立理论 28.0%</div>
+               </div>`
+            : `<div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+                 <div class="text-xs text-[var(--muted-foreground)]">全异(无重码)比例</div>
+                 <div class="text-lg font-bold tabular-nums">${((p5AllDiffHits / winDraws.length) * 100).toFixed(1)}%</div>
+                 <div class="text-xs text-[var(--muted-foreground)] tabular-nums">独立理论 30.2%</div>
+               </div>`)
+        : `<div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+             <div class="text-xs text-[var(--muted-foreground)]">连号发生率 (实测/理论)</div>
+             <div class="text-lg font-bold tabular-nums">${(obsConsecRate * 100).toFixed(1)}%</div>
+             <div class="text-xs text-[var(--muted-foreground)] tabular-nums">组合理论 ${(th.consecutiveProb * 100).toFixed(2)}%</div>
+           </div>`;
 
-        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="text-xs text-[var(--muted-foreground)]">${game.org} · ${game.schedule}</div>
-              <div class="text-[15px] font-bold mt-0.5 tabular-nums">第 ${latest.issue} 期 <span class="text-xs font-normal text-[var(--muted-foreground)]">${latest.date} ${formatWeekday(latest.date)}</span></div>
+      const metricGridHtml = isPos
+        ? `
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">和值 (z值)</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.sum} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${latestAna.zSum >= 0 ? '+' : ''}${latestAna.zSum.toFixed(2)})</span></div>
             </div>
-            <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">最新一期</span>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">奇偶 / 大小</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.odd}:${latestAna.even} · ${latestAna.big}:${latestAna.small}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">跨度 / 和尾</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.span} · 尾 ${latestAna.sumTail}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">组合形态</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.patternLabel}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">012路比</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.mod012.join(':')}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">相邻 / 同位重</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.consecutivePairs}组 · ${latestAna.repeatCount}位</div>
+            </div>
           </div>
-
-          <div>${renderBallsRow(latest.main, latest.spec, game, 'md', false)}</div>
-
+        `
+        : `
           <div class="grid grid-cols-3 gap-2 pt-1">
             <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
               <div class="text-xs text-[var(--muted-foreground)]">和值 (z值)</div>
@@ -1573,6 +2210,25 @@
               <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.consecutivePairs}组 · ${latestAna.repeatCount}个</div>
             </div>
           </div>
+        `;
+
+      document.getElementById('tab-overview').innerHTML = `
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <span class="font-semibold text-[var(--foreground)]">统计学研究声明：</span>本工具仅从组合数学与概率论角度统计分析历史号码分布特征，不构成任何购彩或投资建议。每次开奖均为物理独立的随机过程。
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">${game.org} · ${game.schedule}</div>
+              <div class="text-[15px] font-bold mt-0.5 tabular-nums">第 ${latest.issue} 期 <span class="text-xs font-normal text-[var(--muted-foreground)]">${latest.date} ${formatWeekday(latest.date)}</span></div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">最新一期</span>
+          </div>
+
+          <div>${renderBallsRow(latest.main, latest.spec, game, 'md', false)}</div>
+
+          ${metricGridHtml}
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -1583,25 +2239,13 @@
           </div>
 
           <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
-            <div class="text-xs text-[var(--muted-foreground)]">${game.mainLabel}均匀性 χ² 检验</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${isPos ? '0-9综合均匀性 χ² 检验' : game.mainLabel + '均匀性 χ² 检验'}</div>
             <div class="text-lg font-bold tabular-nums ${chiMain.pValue >= 0.05 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">p = ${chiMain.pValue.toFixed(3)}</div>
             <div class="text-xs text-[var(--muted-foreground)] truncate">${chiConclusion}</div>
           </div>
 
-          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
-            <div class="text-xs text-[var(--muted-foreground)]">窗口最大当前遗漏</div>
-            <div class="flex items-center gap-2">
-              <span class="w-7 h-7 rounded-full ${game.mainBallClass} text-xs font-bold tabular-nums inline-flex items-center justify-center">${pad2(maxOmitBall.num)}</span>
-              <span class="text-lg font-bold tabular-nums">${maxOmitBall.currentOmission} 期</span>
-            </div>
-            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">理论期望间距 ${th.expectedGapMain.toFixed(1)} 期</div>
-          </div>
-
-          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
-            <div class="text-xs text-[var(--muted-foreground)]">连号发生率 (实测/理论)</div>
-            <div class="text-lg font-bold tabular-nums">${(obsConsecRate * 100).toFixed(1)}%</div>
-            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">组合理论 ${(th.consecutiveProb * 100).toFixed(2)}%</div>
-          </div>
+          ${omitSummaryHtml}
+          ${fourthKpiHtml}
         </div>
 
         <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
@@ -1612,19 +2256,19 @@
 
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-              <div class="text-[var(--muted-foreground)]">总组合样本空间</div>
+              <div class="text-[var(--muted-foreground)]">${isPos ? '直选总排列空间' : '总组合样本空间'}</div>
               <div class="text-sm font-bold tabular-nums mt-0.5">${game.totalCombos.toLocaleString('en-US')} 注</div>
             </div>
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-              <div class="text-[var(--muted-foreground)]">单注头奖理论概率</div>
-              <div class="text-sm font-bold tabular-nums mt-0.5">1 / ${(game.totalCombos / 1e6).toFixed(2)}M</div>
+              <div class="text-[var(--muted-foreground)]">${isPos ? '单注直选理论概率' : '单注头奖理论概率'}</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${probDisplay}</div>
             </div>
           </div>
 
           <div class="space-y-2 pt-1 text-xs">
             <div>
               <div class="flex justify-between mb-1">
-                <span class="text-[var(--muted-foreground)]">期均重号个数 (${game.mainLabel})</span>
+                <span class="text-[var(--muted-foreground)]">${isPos ? '期均同位重号' : `期均重号个数 (${game.mainLabel})`}</span>
                 <span class="font-semibold tabular-nums">实测 ${obsRepeatMean.toFixed(2)} · 理论 ${th.repeatMean.toFixed(2)}</span>
               </div>
               <div class="h-2 rounded-full bg-[var(--content)] overflow-hidden">
@@ -1634,7 +2278,7 @@
 
             <div>
               <div class="flex justify-between mb-1">
-                <span class="text-[var(--muted-foreground)]">至少包含一组连号的比例</span>
+                <span class="text-[var(--muted-foreground)]">${isPos ? '含相邻数字的期数比例' : '至少包含一组连号的比例'}</span>
                 <span class="font-semibold tabular-nums">实测 ${(obsConsecRate * 100).toFixed(1)}% · 理论 ${(th.consecutiveProb * 100).toFixed(1)}%</span>
               </div>
               <div class="h-2 rounded-full bg-[var(--content)] overflow-hidden">
@@ -1644,7 +2288,9 @@
           </div>
 
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-1">
-            即便在完全均匀随机抽样下，${game.name}也有 ${(th.consecutiveProb * 100).toFixed(1)}% 的期次自然出现连号，且平均每期与上期重复 ${th.repeatMean.toFixed(2)} 个号码。这并非“特殊规律”，而是超几何分布的必然结果。
+            ${isPos
+              ? `即便在每一位完全独立均匀摇奖下，${game.name}也有 ${(th.consecutiveProb * 100).toFixed(1)}% 的期次自然出现相邻数字，且平均每期同位重复 ${th.repeatMean.toFixed(2)} 位。这并非“特殊规律”，而是多位独立均匀分布的必然结果。`
+              : `即便在完全均匀随机抽样下，${game.name}也有 ${(th.consecutiveProb * 100).toFixed(1)}% 的期次自然出现连号，且平均每期与上期重复 ${th.repeatMean.toFixed(2)} 个号码。这并非“特殊规律”，而是超几何分布的必然结果。`}
           </p>
         </div>
       `;
@@ -1653,6 +2299,8 @@
     function renderTrend() {
       const game = GAMES[state.gameId];
       const winDraws = getWindowDraws();
+      const isPos = game.type === 'positional';
+      const th = theoreticalStats(game);
       const subTabs = [
         { id: 'matrix', label: '冷热矩阵' },
         { id: 'omission', label: '遗漏柱图' },
@@ -1667,116 +2315,221 @@
         </div>
       `;
 
+      const posFilterBar = (allowAll) => {
+        const items = allowAll
+          ? [{ id: 'all', label: '综合' }, ...game.posLabels.map((lbl, idx) => ({ id: idx, label: lbl }))]
+          : game.posLabels.map((lbl, idx) => ({ id: idx, label: lbl }));
+        const curPos = allowAll
+          ? state.trendPos
+          : (typeof state.trendPos === 'number' && state.trendPos < game.mainCount ? state.trendPos : 0);
+        return `
+          <div class="flex flex-wrap items-center gap-1">
+            ${items.map(it => {
+              const active = curPos === it.id;
+              const arg = it.id === 'all' ? "'all'" : String(it.id);
+              return `<button type="button" onclick="setTrendPos(${arg})" class="min-h-[32px] px-2.5 rounded-lg text-xs font-semibold border transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${it.label}</button>`;
+            }).join('')}
+          </div>
+        `;
+      };
+
+      const cellTempStyle = (temp, isSel) => {
+        const ring = isSel ? 'ring-2 ring-[var(--primary)] border-[var(--primary)]' : 'border-[var(--border)]';
+        if (temp === 'cold') return `bg-[var(--content)] ${ring}`;
+        return `bg-[var(--card)] ${ring}`;
+      };
+      const tempBadge = (temp) => {
+        if (temp === 'hot') return `<span class="text-xs font-semibold text-[var(--error)]">热</span>`;
+        if (temp === 'cold') return `<span class="text-xs font-semibold text-[var(--link)]">冷</span>`;
+        return `<span class="text-xs text-[var(--muted-foreground)]">温</span>`;
+      };
+
       if (state.trendSub === 'matrix') {
-        const mainStats = computeNumberStats(winDraws, game.mainMax, game.mainCount, 'main');
-        const specStats = computeNumberStats(winDraws, game.specMax, game.specCount, 'spec');
-        if (!state.selectedBall) {
-          const hottest = [...mainStats].sort((a, b) => b.zScore - a.zScore || a.num - b.num)[0];
-          state.selectedBall = { field: 'main', num: hottest.num };
-        }
-        const selStat = (state.selectedBall.field === 'main' ? mainStats : specStats)
-          .find(s => s.num === state.selectedBall.num) || mainStats[0];
+        if (isPos) {
+          const posStats = computePositionalStats(winDraws, game, state.trendPos);
+          if (!state.selectedBall || state.selectedBall.num < 0 || state.selectedBall.num > 9) {
+            const hottest = [...posStats].sort((a, b) => b.zScore - a.zScore || a.num - b.num)[0];
+            state.selectedBall = { field: 'main', num: hottest.num };
+          }
+          const selStat = posStats.find(s => s.num === state.selectedBall.num) || posStats[0];
+          const scopeName = state.trendPos === 'all' ? '全位综合' : game.posLabels[state.trendPos];
 
-        const cellTempStyle = (temp, isSel) => {
-          const ring = isSel ? 'ring-2 ring-[var(--primary)] border-[var(--primary)]' : 'border-[var(--border)]';
-          if (temp === 'cold') return `bg-[var(--content)] ${ring}`;
-          return `bg-[var(--card)] ${ring}`;
-        };
-        const tempBadge = (temp) => {
-          if (temp === 'hot') return `<span class="text-xs font-semibold text-[var(--error)]">热</span>`;
-          if (temp === 'cold') return `<span class="text-xs font-semibold text-[var(--link)]">冷</span>`;
-          return `<span class="text-xs text-[var(--muted-foreground)]">温</span>`;
-        };
-
-        html += `
-          <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <h2 class="text-sm font-bold">${game.mainLabel}冷热分布 (01-${pad2(game.mainMax)})</h2>
-              <div class="flex items-center gap-2 text-xs">
-                <span class="text-[var(--error)] font-medium">● 热 z≥0.8</span>
-                <span class="text-[var(--muted-foreground)]">● 温</span>
-                <span class="text-[var(--link)] font-medium">● 冷 z≤-0.8</span>
+          html += `
+            <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+              ${posFilterBar(true)}
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="text-sm font-bold">${scopeName}冷热分布 (0-9)</h2>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-[var(--error)] font-medium">● 热 z≥0.8</span>
+                  <span class="text-[var(--muted-foreground)]">● 温</span>
+                  <span class="text-[var(--link)] font-medium">● 冷 z≤-0.8</span>
+                </div>
               </div>
-            </div>
-            <div class="grid grid-cols-7 gap-1.5">
-              ${mainStats.map(s => {
-                const isSel = state.selectedBall.field === 'main' && state.selectedBall.num === s.num;
-                return `
-                  <button type="button" onclick="selectMatrixBall('main', ${s.num})" class="min-h-[52px] p-1 rounded-lg border flex flex-col items-center justify-center gap-0.5 transition-all ${cellTempStyle(s.temp, isSel)}">
-                    <span class="text-[13px] font-bold tabular-nums">${pad2(s.num)}</span>
-                    <span class="text-xs tabular-nums ${s.temp === 'hot' ? 'text-[var(--error)] font-semibold' : (s.temp === 'cold' ? 'text-[var(--link)] font-semibold' : 'text-[var(--muted-foreground)]')}">${s.count}次</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
-              <h3 class="text-sm font-bold">${game.specLabel}冷热分布 (01-${pad2(game.specMax)})</h3>
-              <div class="grid ${game.specMax === 12 ? 'grid-cols-6' : 'grid-cols-4'} gap-1.5">
-                ${specStats.map(s => {
-                  const isSel = state.selectedBall.field === 'spec' && state.selectedBall.num === s.num;
+              <div class="grid grid-cols-5 gap-1.5">
+                ${posStats.map(s => {
+                  const isSel = state.selectedBall.num === s.num;
                   return `
-                    <button type="button" onclick="selectMatrixBall('spec', ${s.num})" class="min-h-[50px] p-1 rounded-lg border flex flex-col items-center justify-center gap-0.5 transition-all ${cellTempStyle(s.temp, isSel)}">
-                      <span class="text-[13px] font-bold tabular-nums">${pad2(s.num)}</span>
+                    <button type="button" onclick="selectMatrixBall('main', ${s.num})" class="min-h-[52px] p-1 rounded-lg border flex flex-col items-center justify-center gap-0.5 transition-all ${cellTempStyle(s.temp, isSel)}">
+                      <span class="text-[14px] font-bold tabular-nums">${s.num}</span>
                       <span class="text-xs tabular-nums ${s.temp === 'hot' ? 'text-[var(--error)] font-semibold' : (s.temp === 'cold' ? 'text-[var(--link)] font-semibold' : 'text-[var(--muted-foreground)]')}">${s.count}次</span>
                     </button>
                   `;
                 }).join('')}
               </div>
             </div>
-          </div>
 
-          <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-full ${state.selectedBall.field === 'main' ? game.mainBallClass : game.specBallClass} text-sm font-bold tabular-nums inline-flex items-center justify-center">${pad2(selStat.num)}</span>
-                <div>
-                  <div class="text-sm font-bold">${state.selectedBall.field === 'main' ? game.mainLabel : game.specLabel} ${pad2(selStat.num)} 号统计详情</div>
-                  <div class="text-xs text-[var(--muted-foreground)] tabular-nums">标准化 Z-Score = ${selStat.zScore >= 0 ? '+' : ''}${selStat.zScore.toFixed(2)} · 状态：${tempBadge(selStat.temp)}</div>
+            <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-full ${game.mainBallClass} text-sm font-bold tabular-nums inline-flex items-center justify-center">${selStat.num}</span>
+                  <div>
+                    <div class="text-sm font-bold">${scopeName} 数字 ${selStat.num} 统计详情</div>
+                    <div class="text-xs text-[var(--muted-foreground)] tabular-nums">标准化 Z-Score = ${selStat.zScore >= 0 ? '+' : ''}${selStat.zScore.toFixed(2)} · 状态：${tempBadge(selStat.temp)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">出现次数 / 理论</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.count} / ${selStat.expected.toFixed(1)}</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">位次概率 / 理论</div>
+                  <div class="font-bold tabular-nums mt-0.5">${(selStat.rate * 100).toFixed(1)}% / 10.0%</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">当前遗漏</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.currentOmission} 期</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">窗口最大遗漏</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.maxOmission} 期</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">平均遗漏</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.hasAppeared ? selStat.avgOmission.toFixed(1) + ' 期' : '窗口未现'}</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">欲出指数 (当前/均)</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.desireRatio.toFixed(2)}x</div>
+                </div>
+              </div>
+
+              <div class="text-xs text-[var(--muted-foreground)]">
+                最近出现期号：${selStat.recentIssues.length ? selStat.recentIssues.join('、') : '当前统计窗口内未出现'}
+              </div>
+            </div>
+          `;
+        } else {
+          const mainStats = computeNumberStats(winDraws, game.mainMax, game.mainCount, 'main');
+          const specStats = computeNumberStats(winDraws, game.specMax, game.specCount, 'spec');
+          if (!state.selectedBall) {
+            const hottest = [...mainStats].sort((a, b) => b.zScore - a.zScore || a.num - b.num)[0];
+            state.selectedBall = { field: 'main', num: hottest.num };
+          }
+          const selStat = (state.selectedBall.field === 'main' ? mainStats : specStats)
+            .find(s => s.num === state.selectedBall.num) || mainStats[0];
+
+          html += `
+            <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="text-sm font-bold">${game.mainLabel}冷热分布 (01-${pad2(game.mainMax)})</h2>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-[var(--error)] font-medium">● 热 z≥0.8</span>
+                  <span class="text-[var(--muted-foreground)]">● 温</span>
+                  <span class="text-[var(--link)] font-medium">● 冷 z≤-0.8</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5">
+                ${mainStats.map(s => {
+                  const isSel = state.selectedBall.field === 'main' && state.selectedBall.num === s.num;
+                  return `
+                    <button type="button" onclick="selectMatrixBall('main', ${s.num})" class="min-h-[52px] p-1 rounded-lg border flex flex-col items-center justify-center gap-0.5 transition-all ${cellTempStyle(s.temp, isSel)}">
+                      <span class="text-[13px] font-bold tabular-nums">${pad2(s.num)}</span>
+                      <span class="text-xs tabular-nums ${s.temp === 'hot' ? 'text-[var(--error)] font-semibold' : (s.temp === 'cold' ? 'text-[var(--link)] font-semibold' : 'text-[var(--muted-foreground)]')}">${s.count}次</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+                <h3 class="text-sm font-bold">${game.specLabel}冷热分布 (01-${pad2(game.specMax)})</h3>
+                <div class="grid ${game.specMax === 12 ? 'grid-cols-6' : 'grid-cols-4'} gap-1.5">
+                  ${specStats.map(s => {
+                    const isSel = state.selectedBall.field === 'spec' && state.selectedBall.num === s.num;
+                    return `
+                      <button type="button" onclick="selectMatrixBall('spec', ${s.num})" class="min-h-[50px] p-1 rounded-lg border flex flex-col items-center justify-center gap-0.5 transition-all ${cellTempStyle(s.temp, isSel)}">
+                        <span class="text-[13px] font-bold tabular-nums">${pad2(s.num)}</span>
+                        <span class="text-xs tabular-nums ${s.temp === 'hot' ? 'text-[var(--error)] font-semibold' : (s.temp === 'cold' ? 'text-[var(--link)] font-semibold' : 'text-[var(--muted-foreground)]')}">${s.count}次</span>
+                      </button>
+                    `;
+                  }).join('')}
                 </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 text-xs">
-              <div class="p-2 rounded-lg bg-[var(--content)]">
-                <div class="text-[var(--muted-foreground)]">出现次数 / 理论</div>
-                <div class="font-bold tabular-nums mt-0.5">${selStat.count} / ${selStat.expected.toFixed(1)}</div>
+            <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-full ${state.selectedBall.field === 'main' ? game.mainBallClass : game.specBallClass} text-sm font-bold tabular-nums inline-flex items-center justify-center">${pad2(selStat.num)}</span>
+                  <div>
+                    <div class="text-sm font-bold">${state.selectedBall.field === 'main' ? game.mainLabel : game.specLabel} ${pad2(selStat.num)} 号统计详情</div>
+                    <div class="text-xs text-[var(--muted-foreground)] tabular-nums">标准化 Z-Score = ${selStat.zScore >= 0 ? '+' : ''}${selStat.zScore.toFixed(2)} · 状态：${tempBadge(selStat.temp)}</div>
+                  </div>
+                </div>
               </div>
-              <div class="p-2 rounded-lg bg-[var(--content)]">
-                <div class="text-[var(--muted-foreground)]">实测率 / 理论率</div>
-                <div class="font-bold tabular-nums mt-0.5">${(selStat.rate * 100).toFixed(1)}% / ${((selStat.expected / winDraws.length) * 100).toFixed(1)}%</div>
-              </div>
-              <div class="p-2 rounded-lg bg-[var(--content)]">
-                <div class="text-[var(--muted-foreground)]">当前遗漏</div>
-                <div class="font-bold tabular-nums mt-0.5">${selStat.currentOmission} 期</div>
-              </div>
-              <div class="p-2 rounded-lg bg-[var(--content)]">
-                <div class="text-[var(--muted-foreground)]">窗口最大遗漏</div>
-                <div class="font-bold tabular-nums mt-0.5">${selStat.maxOmission} 期</div>
-              </div>
-              <div class="p-2 rounded-lg bg-[var(--content)]">
-                <div class="text-[var(--muted-foreground)]">平均遗漏</div>
-                <div class="font-bold tabular-nums mt-0.5">${selStat.hasAppeared ? selStat.avgOmission.toFixed(1) + ' 期' : '窗口未现'}</div>
-              </div>
-              <div class="p-2 rounded-lg bg-[var(--content)]">
-                <div class="text-[var(--muted-foreground)]">欲出指数 (当前/均)</div>
-                <div class="font-bold tabular-nums mt-0.5">${selStat.desireRatio.toFixed(2)}x</div>
-              </div>
-            </div>
 
-            <div class="text-xs text-[var(--muted-foreground)]">
-              最近出现期号：${selStat.recentIssues.length ? selStat.recentIssues.join('、') : '当前统计窗口内未出现'}
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">出现次数 / 理论</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.count} / ${selStat.expected.toFixed(1)}</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">实测率 / 理论率</div>
+                  <div class="font-bold tabular-nums mt-0.5">${(selStat.rate * 100).toFixed(1)}% / ${((selStat.expected / winDraws.length) * 100).toFixed(1)}%</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">当前遗漏</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.currentOmission} 期</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">窗口最大遗漏</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.maxOmission} 期</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">平均遗漏</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.hasAppeared ? selStat.avgOmission.toFixed(1) + ' 期' : '窗口未现'}</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)]">欲出指数 (当前/均)</div>
+                  <div class="font-bold tabular-nums mt-0.5">${selStat.desireRatio.toFixed(2)}x</div>
+                </div>
+              </div>
+
+              <div class="text-xs text-[var(--muted-foreground)]">
+                最近出现期号：${selStat.recentIssues.length ? selStat.recentIssues.join('、') : '当前统计窗口内未出现'}
+              </div>
             </div>
-          </div>
-        `;
+          `;
+        }
       } else if (state.trendSub === 'omission') {
+        const zoneBarHtml = isPos
+          ? posFilterBar(true)
+          : `<div class="flex items-center gap-1">
+               <button type="button" onclick="setTrendZone('main')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border ${state.trendZone === 'main' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.mainLabel}</button>
+               <button type="button" onclick="setTrendZone('spec')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border ${state.trendZone === 'spec' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.specLabel}</button>
+             </div>`;
+        const omitNote = isPos
+          ? (state.trendPos === 'all'
+              ? `虚线代表全位综合理论期望遗漏约 ${th.expectedGapMain.toFixed(1)} 期。每位均独立从 0–9 等概率抽样，几何分布具有无记忆性。`
+              : `虚线代表单位置理论期望遗漏 E=(10−1)/1=9.0 期。在独立抽样下，P(下期开出 | 已遗漏 m 期) 恒等于 10%，历史遗漏不提升命中率。`)
+          : `虚线代表理论期望遗漏间距 E=(N−k)/k。在独立抽样下，P(下期开出 | 已遗漏 m 期) 恒等于 k/N，历史遗漏不会提升物理中奖率。`;
+
         html += `
           <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="setTrendZone('main')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border ${state.trendZone === 'main' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.mainLabel}</button>
-                <button type="button" onclick="setTrendZone('spec')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border ${state.trendZone === 'spec' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.specLabel}</button>
-              </div>
+              ${zoneBarHtml}
               <div class="flex items-center gap-1">
                 ${[
                   { id: 'num', label: '号序' },
@@ -1795,7 +2548,102 @@
             </div>
 
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
-              <span class="font-semibold text-[var(--foreground)]">几何分布无记忆性：</span>虚线代表理论期望遗漏间距 E=(N−k)/k。在独立抽样下，P(下期开出 | 已遗漏 m 期) 恒等于 k/N，历史遗漏不会提升物理中奖率。
+              <span class="font-semibold text-[var(--foreground)]">几何分布无记忆性：</span>${omitNote}
+            </div>
+          </div>
+        `;
+      } else if (isPos) {
+        const activePos = typeof state.trendPos === 'number' && state.trendPos < game.mainCount ? state.trendPos : 0;
+        const runningOmit = new Array(10).fill(0);
+        const rows = [];
+        for (const d of winDraws) {
+          const hitNum = d.main[activePos];
+          const cells = [];
+          for (let n = 0; n <= 9; n++) {
+            if (hitNum === n) {
+              runningOmit[n] = 0;
+              cells.push({ hit: true, val: n });
+            } else {
+              runningOmit[n]++;
+              cells.push({ hit: false, val: runningOmit[n] });
+            }
+          }
+          rows.push({ issue: d.issue, hitNum, cells });
+        }
+        const numStats = computePositionalStats(winDraws, game, activePos);
+        const colW = 30;
+        const issueW = 72;
+        const rowH = 34;
+
+        let lineSvg = '';
+        if (state.showTrendLine && rows.length > 1) {
+          const totalW = 10 * colW;
+          const totalH = rows.length * rowH;
+          const pts = rows.map((r, rIdx) => `${((r.hitNum + 0.5) * colW).toFixed(1)},${((rIdx + 0.5) * rowH).toFixed(1)}`).join(' ');
+          lineSvg = `<svg class="pointer-events-none absolute top-0 left-0" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" style="z-index:5"><polyline fill="none" stroke="${game.mainHex}" stroke-width="1.8" stroke-opacity="0.7" points="${pts}" /></svg>`;
+        }
+
+        html += `
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              ${posFilterBar(false)}
+              <div class="flex items-center gap-2 text-xs">
+                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                  <input type="checkbox" ${state.showOmissionNums ? 'checked' : ''} onchange="toggleOmissionNums(this.checked)" class="accent-[var(--primary)]" />
+                  <span>遗漏值</span>
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                  <input type="checkbox" ${state.showTrendLine ? 'checked' : ''} onchange="toggleTrendLine(this.checked)" class="accent-[var(--primary)]" />
+                  <span>连线</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="text-xs text-[var(--muted-foreground)]">${game.posLabels[activePos]} (0-9) 走势矩阵 · 共 ${rows.length} 期 (按时间顺序)</div>
+
+            <div class="w-full overflow-x-auto border border-[var(--border)] rounded-lg">
+              <div style="width:${issueW + 10 * colW}px">
+                <div class="flex bg-[var(--content)] border-b border-[var(--border)] text-xs font-semibold">
+                  <div class="sticky-col bg-[var(--content)] border-r border-[var(--border)] flex items-center justify-center shrink-0" style="width:${issueW}px;height:32px">期号</div>
+                  ${Array.from({ length: 10 }, (_, i) => `
+                    <div class="flex items-center justify-center border-r border-[var(--card-border)] shrink-0 tabular-nums" style="width:${colW}px;height:32px">${i}</div>
+                  `).join('')}
+                </div>
+
+                <div class="flex">
+                  <div class="sticky-col bg-[var(--card)] border-r border-[var(--border)] shrink-0" style="width:${issueW}px">
+                    ${rows.map(r => `
+                      <div class="flex items-center justify-center border-b border-[var(--card-border)] text-xs tabular-nums text-[var(--muted-foreground)]" style="height:${rowH}px">${r.issue}</div>
+                    `).join('')}
+                  </div>
+
+                  <div class="relative shrink-0" style="width:${10 * colW}px">
+                    ${lineSvg}
+                    ${rows.map(r => `
+                      <div class="flex border-b border-[var(--card-border)]" style="height:${rowH}px">
+                        ${r.cells.map(c => c.hit
+                          ? `<div class="flex items-center justify-center border-r border-[var(--card-border)] shrink-0 relative" style="width:${colW}px;z-index:10"><span class="w-6 h-6 rounded-full ${game.mainBallClass} text-xs font-bold tabular-nums inline-flex items-center justify-center">${c.val}</span></div>`
+                          : `<div class="flex items-center justify-center border-r border-[var(--card-border)] shrink-0 text-xs tabular-nums text-[var(--placeholder)]" style="width:${colW}px">${state.showOmissionNums ? c.val : '·'}</div>`
+                        ).join('')}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                ${[
+                  { label: '出现次数', fn: s => s.count },
+                  { label: '平均遗漏', fn: s => s.hasAppeared ? Math.round(s.avgOmission) : '-' },
+                  { label: '最大遗漏', fn: s => s.maxOmission },
+                  { label: '当前遗漏', fn: s => s.currentOmission }
+                ].map(rowMeta => `
+                  <div class="flex bg-[var(--content)] border-t border-[var(--card-border)] text-xs tabular-nums">
+                    <div class="sticky-col bg-[var(--content)] border-r border-[var(--border)] flex items-center justify-center font-semibold shrink-0" style="width:${issueW}px;height:30px">${rowMeta.label}</div>
+                    ${numStats.map(s => `
+                      <div class="flex items-center justify-center border-r border-[var(--card-border)] shrink-0" style="width:${colW}px;height:30px">${rowMeta.fn(s)}</div>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -1920,6 +2768,7 @@
 
     function setTrendSub(sub) { state.trendSub = sub; renderTrend(); }
     function setTrendZone(z) { state.trendZone = z; renderTrend(); }
+    function setTrendPos(p) { state.trendPos = p; state.selectedBall = null; renderTrend(); }
     function setOmissionSort(s) { state.omissionSort = s; renderTrend(); }
     function toggleOmissionNums(v) { state.showOmissionNums = v; renderTrend(); }
     function toggleTrendLine(v) { state.showTrendLine = v; renderTrend(); }
@@ -1930,6 +2779,7 @@
       const winDraws = getWindowDraws();
       const th = theoreticalStats(game);
       const T = winDraws.length;
+      const isPos = game.type === 'positional';
 
       const analyses = winDraws.map((d, i) => analyzeDraw(d, i > 0 ? winDraws[i - 1] : null, game));
       const sums = analyses.map(a => a.sum);
@@ -1938,23 +2788,50 @@
         ? analyses.slice(1).reduce((s, a) => s + a.repeatCount, 0) / (analyses.length - 1)
         : 0;
 
-      const mainCounts = new Array(game.mainMax).fill(0);
-      const specCounts = new Array(game.specMax).fill(0);
-      for (const d of winDraws) {
-        for (const x of d.main) mainCounts[x - 1]++;
-        for (const x of d.spec) specCounts[x - 1]++;
+      let chiMain, chiSpec = null, posChis = [];
+      if (isPos) {
+        const totalCounts = new Array(10).fill(0);
+        const perPosCounts = Array.from({ length: game.mainCount }, () => new Array(10).fill(0));
+        for (const d of winDraws) {
+          d.main.forEach((x, p) => {
+            totalCounts[x]++;
+            perPosCounts[p][x]++;
+          });
+        }
+        chiMain = chiSquareMultinomial(totalCounts, T * game.mainCount, 10);
+        posChis = perPosCounts.map((cnts, p) => ({
+          label: game.posLabels[p],
+          ...chiSquareMultinomial(cnts, T, 10)
+        }));
+      } else {
+        const mainCounts = new Array(game.mainMax).fill(0);
+        const specCounts = new Array(game.specMax).fill(0);
+        for (const d of winDraws) {
+          for (const x of d.main) mainCounts[x - 1]++;
+          for (const x of d.spec) specCounts[x - 1]++;
+        }
+        chiMain = chiSquareUniformity(mainCounts, T, game.mainMax, game.mainCount);
+        chiSpec = chiSquareUniformity(specCounts, T, game.specMax, game.specCount);
       }
-      const chiMain = chiSquareUniformity(mainCounts, T, game.mainMax, game.mainCount);
-      const chiSpec = chiSquareUniformity(specCounts, T, game.specMax, game.specCount);
 
-      const shapeTabs = [
-        { id: 'odd', label: '奇偶比' },
-        { id: 'size', label: '大小比' },
-        { id: 'zone', label: '三区比' },
-        { id: 'mod', label: '012路' },
-        { id: 'ac', label: 'AC值' },
-        { id: 'span', label: '跨度' }
-      ];
+      const shapeTabs = isPos
+        ? [
+            { id: 'odd', label: '奇偶比' },
+            { id: 'size', label: '大小比' },
+            { id: 'pattern', label: '组合形态' },
+            { id: 'mod', label: '012路' },
+            { id: 'tail', label: '和尾' },
+            { id: 'span', label: '跨度' }
+          ]
+        : [
+            { id: 'odd', label: '奇偶比' },
+            { id: 'size', label: '大小比' },
+            { id: 'zone', label: '三区比' },
+            { id: 'mod', label: '012路' },
+            { id: 'ac', label: 'AC值' },
+            { id: 'span', label: '跨度' }
+          ];
+      if (!shapeTabs.some(t => t.id === state.statsShape)) state.statsShape = 'odd';
 
       let shapeRows = [];
       if (state.statsShape === 'odd') {
@@ -1977,7 +2854,25 @@
           label: `大${item.label}小`, obsPct: (obsMap.get(item.label) || 0) / T,
           obsCount: obsMap.get(item.label) || 0, theoPct: item.p
         }));
-      } else if (state.statsShape === 'zone') {
+      } else if (state.statsShape === 'pattern' && isPos) {
+        const obsMap = new Map();
+        for (const a of analyses) obsMap.set(a.patternId, (obsMap.get(a.patternId) || 0) + 1);
+        shapeRows = th.patternDist.map(item => ({
+          label: item.label,
+          obsPct: (obsMap.get(item.id) || 0) / T,
+          obsCount: obsMap.get(item.id) || 0,
+          theoPct: item.p
+        }));
+      } else if (state.statsShape === 'tail' && isPos) {
+        const obsMap = new Map();
+        for (const a of analyses) obsMap.set(a.sumTail, (obsMap.get(a.sumTail) || 0) + 1);
+        shapeRows = th.sumTailDist.map(item => ({
+          label: item.label,
+          obsPct: (obsMap.get(item.tail) || 0) / T,
+          obsCount: obsMap.get(item.tail) || 0,
+          theoPct: item.p
+        }));
+      } else if (state.statsShape === 'zone' && !isPos) {
         const obsMap = new Map();
         for (const a of analyses) {
           const k = a.zones.join(':');
@@ -2001,7 +2896,7 @@
           label: k, obsPct: (obsMap.get(k) || 0) / T,
           obsCount: obsMap.get(k) || 0, theoPct: th.modMap.get(k) || 0
         })).sort((a, b) => b.theoPct - a.theoPct || b.obsPct - a.obsPct).slice(0, 9);
-      } else if (state.statsShape === 'ac') {
+      } else if (state.statsShape === 'ac' && !isPos) {
         const obsMap = new Map();
         for (const a of analyses) obsMap.set(a.ac, (obsMap.get(a.ac) || 0) + 1);
         for (let ac = game.acRange[0]; ac <= game.acRange[1]; ac++) {
@@ -2010,6 +2905,15 @@
             obsCount: obsMap.get(ac) || 0, theoPct: th.acMap[ac] || 0
           });
         }
+      } else if (isPos) {
+        const obsMap = new Map();
+        for (const a of analyses) obsMap.set(a.span, (obsMap.get(a.span) || 0) + 1);
+        shapeRows = th.spanDist.map(item => ({
+          label: `跨度 ${item.span}`,
+          obsPct: (obsMap.get(item.span) || 0) / T,
+          obsCount: obsMap.get(item.span) || 0,
+          theoPct: item.p
+        }));
       } else {
         const maxSpan = game.mainMax - 1;
         const bins = [
@@ -2026,14 +2930,39 @@
         });
       }
 
-      const topPairs = coOccurrencePairs(winDraws, 'main', 8);
-      const expectedPairCount = (T * game.mainCount * (game.mainCount - 1)) / (game.mainMax * (game.mainMax - 1));
+      const topPairs = isPos ? coOccurrenceDigitPairs(winDraws, 8) : coOccurrencePairs(winDraws, 'main', 8);
+      const expectedPairCount = isPos
+        ? T * (1 - 2 * Math.pow(0.9, game.mainCount) + Math.pow(0.8, game.mainCount))
+        : (T * game.mainCount * (game.mainCount - 1)) / (game.mainMax * (game.mainMax - 1));
+
+      const chiSecondCardHtml = isPos
+        ? `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+             <div class="font-semibold">分位均匀性 χ² 检验 (${game.posLabels.join(' / ')} · df=9)</div>
+             <div class="grid ${game.mainCount === 3 ? 'grid-cols-3' : 'grid-cols-5'} gap-1.5 tabular-nums text-center">
+               ${posChis.map(c => `
+                 <div class="p-1.5 rounded-md bg-[var(--card)] border border-[var(--card-border)]">
+                   <div class="text-[var(--muted-foreground)]">${c.label}</div>
+                   <div class="font-bold mt-0.5 ${c.pValue >= 0.05 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">p=${c.pValue.toFixed(2)}</div>
+                 </div>
+               `).join('')}
+             </div>
+           </div>`
+        : `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
+             <div>
+               <div class="font-semibold">${game.specLabel}均匀性 χ² 检验</div>
+               <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">χ²=${chiSpec.stat.toFixed(2)}, df=${chiSpec.df}, 期望=${chiSpec.expected.toFixed(1)}次</div>
+             </div>
+             <div class="text-right shrink-0">
+               <div class="font-bold tabular-nums ${chiSpec.pValue >= 0.05 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">p=${chiSpec.pValue.toFixed(3)}</div>
+               <div class="text-[var(--muted-foreground)]">${chiSpec.pValue >= 0.05 ? '符合均匀分布' : '短期波动'}</div>
+             </div>
+           </div>`;
 
       document.getElementById('tab-stats').innerHTML = `
         <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold">和值走势与正态分布区间</h2>
-            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">μ=${th.sumMean.toFixed(0)} · σ=${th.sumStd.toFixed(1)}</span>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">μ=${th.sumMean.toFixed(1)} · σ=${th.sumStd.toFixed(1)}</span>
           </div>
           <div class="w-full min-w-0">
             <canvas id="canvas-sum-trend" class="w-full block"></canvas>
@@ -2048,7 +2977,7 @@
 
         <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold">形态结构分布 (实测 vs 组合理论)</h2>
+            <h2 class="text-sm font-bold">形态结构分布 (实测 vs ${isPos ? '精确理论' : '组合理论'})</h2>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
             ${shapeTabs.map(t => `
@@ -2091,7 +3020,7 @@
           <div class="space-y-2 text-xs">
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
               <div>
-                <div class="font-semibold">${game.mainLabel}均匀性 χ² 检验 (无放回修正)</div>
+                <div class="font-semibold">${isPos ? '0-9 综合均匀性 χ² 检验 (有放回)' : `${game.mainLabel}均匀性 χ² 检验 (无放回修正)`}</div>
                 <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">χ²=${chiMain.stat.toFixed(2)}, df=${chiMain.df}, 期望=${chiMain.expected.toFixed(1)}次</div>
               </div>
               <div class="text-right shrink-0">
@@ -2100,16 +3029,7 @@
               </div>
             </div>
 
-            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
-              <div>
-                <div class="font-semibold">${game.specLabel}均匀性 χ² 检验</div>
-                <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">χ²=${chiSpec.stat.toFixed(2)}, df=${chiSpec.df}, 期望=${chiSpec.expected.toFixed(1)}次</div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="font-bold tabular-nums ${chiSpec.pValue >= 0.05 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">p=${chiSpec.pValue.toFixed(3)}</div>
-                <div class="text-[var(--muted-foreground)]">${chiSpec.pValue >= 0.05 ? '符合均匀分布' : '短期波动'}</div>
-              </div>
-            </div>
+            ${chiSecondCardHtml}
 
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
               <div>
@@ -2124,11 +3044,11 @@
 
             <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
               <div>
-                <div class="font-semibold">邻期重号均值对比</div>
-                <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">理论独立重复期望: ${th.repeatMean.toFixed(2)} 个/期</div>
+                <div class="font-semibold">${isPos ? '邻期同位重号均值对比' : '邻期重号均值对比'}</div>
+                <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">理论独立重复期望: ${th.repeatMean.toFixed(2)} ${isPos ? '位/期' : '个/期'}</div>
               </div>
               <div class="text-right shrink-0">
-                <div class="font-bold tabular-nums">${repeatMeanObs.toFixed(2)} 个/期</div>
+                <div class="font-bold tabular-nums">${repeatMeanObs.toFixed(2)} ${isPos ? '位/期' : '个/期'}</div>
                 <div class="text-[var(--muted-foreground)]">接近独立预期</div>
               </div>
             </div>
@@ -2137,7 +3057,7 @@
 
         <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold">${game.mainLabel}高频共现号对 Top 8</h2>
+            <h2 class="text-sm font-bold">${isPos ? '无序数字共现组合 Top 8' : `${game.mainLabel}高频共现号对 Top 8`}</h2>
             <span class="text-xs text-[var(--muted-foreground)] tabular-nums">理论期望 ${expectedPairCount.toFixed(2)} 次</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
@@ -2149,7 +3069,7 @@
             `).join('')}
           </div>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            多重比较提示：从 C(${game.mainMax},2)=${comb(game.mainMax, 2)} 个号对中挑选最大值时，随机涨落必然产生若干高于均值的配对，不能据此推断号码之间存在物理关联。
+            多重比较提示：从 C(${isPos ? 10 : game.mainMax},2)=${comb(isPos ? 10 : game.mainMax, 2)} 个号对中挑选最大值时，随机涨落必然产生若干高于均值的配对，不能据此推断号码之间存在物理关联。
           </p>
         </div>
       `;
@@ -2164,15 +3084,17 @@
 
     function renderModel() {
       const game = GAMES[state.gameId];
+      const isPos = game.type === 'positional';
       const winDraws = getWindowDraws();
       const th = theoreticalStats(game);
       if (state.sumMin === null) state.sumMin = Math.round(th.sumMean - th.sumStd);
       if (state.sumMax === null) state.sumMax = Math.round(th.sumMean + th.sumStd);
 
-      const minPossible = (game.mainCount * (game.mainCount + 1)) / 2;
-      const maxPossible = game.mainCount * game.mainMax - (game.mainCount * (game.mainCount - 1)) / 2;
+      const minPossible = isPos ? 0 : (game.mainCount * (game.mainCount + 1)) / 2;
+      const maxPossible = isPos ? 9 * game.mainCount : game.mainCount * game.mainMax - (game.mainCount * (game.mainCount - 1)) / 2;
       const curStrat = STRATEGIES.find(s => s.id === state.strategy) || STRATEGIES[0];
       const bt = state.backtestResult[state.gameId];
+      const pickPool = isPos ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : Array.from({ length: game.mainMax }, (_, i) => i + 1);
 
       document.getElementById('tab-model').innerHTML = `
         <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
@@ -2227,11 +3149,11 @@
 
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between">
-                    <span class="font-medium">${game.mainLabel}定胆 / 杀号 (点击切换: 正常 → 胆 → 杀)</span>
+                    <span class="font-medium">${isPos ? '数字0-9' : game.mainLabel}定胆 / 杀号 (点击切换: 正常 → 胆 → 杀)</span>
                     <button type="button" onclick="resetBallConstraints()" class="text-[var(--link)] font-medium">重置</button>
                   </div>
-                  <div class="grid grid-cols-7 gap-1">
-                    ${Array.from({ length: game.mainMax }, (_, i) => i + 1).map(n => {
+                  <div class="grid ${isPos ? 'grid-cols-5' : 'grid-cols-7'} gap-1">
+                    ${pickPool.map(n => {
                       const isLocked = state.lockedMain.includes(n);
                       const isExcluded = state.excludedMain.includes(n);
                       const cls = isLocked
@@ -2239,10 +3161,10 @@
                         : isExcluded
                           ? 'bg-[var(--content)] text-[var(--error)] border-[var(--error)] line-through'
                           : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]';
-                      return `<button type="button" onclick="cycleBallConstraint(${n})" class="min-h-[34px] rounded-md border text-xs tabular-nums ${cls}">${pad2(n)}</button>`;
+                      return `<button type="button" onclick="cycleBallConstraint(${n})" class="min-h-[34px] rounded-md border text-xs tabular-nums ${cls}">${formatBallNum(n, game)}</button>`;
                     }).join('')}
                   </div>
-                  <div class="text-[var(--muted-foreground)] tabular-nums">已定胆 ${state.lockedMain.length}/${game.mainCount - 1} · 已杀号 ${state.excludedMain.length}</div>
+                  <div class="text-[var(--muted-foreground)] tabular-nums">已定胆 ${state.lockedMain.length}/${game.mainCount - 1} · 已杀号 ${state.excludedMain.length}${isPos ? ' (各位置均避开杀号)' : ''}</div>
                 </div>
               </div>
             ` : ''}
@@ -2260,18 +3182,24 @@
 
         ${state.generatedHistory.length ? `
           <div class="space-y-2">
-            ${state.generatedHistory.map((item, idx) => `
-              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-semibold">${item.gameName} · ${item.stratName}</span>
-                  <button type="button" onclick="copyGenerated(${idx})" class="min-h-[28px] px-2.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--link)] font-medium">复制</button>
+            ${state.generatedHistory.map((item, idx) => {
+              const itemGame = GAMES[item.gameId];
+              const itemPos = itemGame.type === 'positional';
+              return `
+                <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold">${item.gameName} · ${item.stratName}</span>
+                    <button type="button" onclick="copyGenerated(${idx})" class="min-h-[28px] px-2.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--link)] font-medium">复制</button>
+                  </div>
+                  <div>${renderBallsRow(item.main, item.spec, itemGame, 'sm', idx < state.genCount)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
+                    ${itemPos
+                      ? `和值 ${item.ana.sum} (尾${item.ana.sumTail}, z=${item.ana.zSum >= 0 ? '+' : ''}${item.ana.zSum.toFixed(2)}) · ${item.ana.patternLabel} · 奇偶 ${item.ana.odd}:${item.ana.even} · 大小 ${item.ana.big}:${item.ana.small} · 跨度 ${item.ana.span}`
+                      : `和值 ${item.ana.sum} (z=${item.ana.zSum >= 0 ? '+' : ''}${item.ana.zSum.toFixed(2)}) · 奇偶 ${item.ana.odd}:${item.ana.even} · 大小 ${item.ana.big}:${item.ana.small} · 跨度 ${item.ana.span} · AC ${item.ana.ac}`}
+                  </div>
                 </div>
-                <div>${renderBallsRow(item.main, item.spec, GAMES[item.gameId], 'sm', idx < state.genCount)}</div>
-                <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
-                  和值 ${item.ana.sum} (z=${item.ana.zSum >= 0 ? '+' : ''}${item.ana.zSum.toFixed(2)}) · 奇偶 ${item.ana.odd}:${item.ana.even} · 大小 ${item.ana.big}:${item.ana.small} · 跨度 ${item.ana.span} · AC ${item.ana.ac}
-                </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         ` : ''}
 
@@ -2293,9 +3221,9 @@
                   <thead>
                     <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                       <th class="py-1.5 text-left font-medium">模型</th>
-                      <th class="py-1.5 text-right font-medium">均值主命中</th>
-                      <th class="py-1.5 text-right font-medium">均值特区</th>
-                      <th class="py-1.5 text-right font-medium">≥3主号率</th>
+                      <th class="py-1.5 text-right font-medium">${bt.isPositional ? '均值按位' : '均值主命中'}</th>
+                      <th class="py-1.5 text-right font-medium">${bt.isPositional ? '均值组选' : '均值特区'}</th>
+                      <th class="py-1.5 text-right font-medium">${bt.isPositional ? '≥2位率' : '≥3主号率'}</th>
                       <th class="py-1.5 text-right font-medium">最高</th>
                     </tr>
                   </thead>
@@ -2313,7 +3241,9 @@
                 </table>
               </div>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                数学结论：理论超几何期望主区命中为 ${bt.theoMainMean.toFixed(3)} 个/注、特区 ${bt.theoSpecMean.toFixed(3)} 个/注。各策略在 ${bt.evalDraws * bt.trialsPerDraw} 次独立回测中均围绕理论期望收敛，实证验证了历史开奖序列的独立同分布特征。
+                ${bt.isPositional
+                  ? `数学结论：按位独立随机的理论期望命中为 ${bt.theoMainMean.toFixed(3)} 位/注（二项分布 B(${game.mainCount}, 0.1) 均值）。各策略在 ${bt.evalDraws * bt.trialsPerDraw} 次独立回测中均围绕理论期望收敛，实证验证了各位数字序列的独立同分布特征。`
+                  : `数学结论：理论超几何期望主区命中为 ${bt.theoMainMean.toFixed(3)} 个/注、特区 ${bt.theoSpecMean.toFixed(3)} 个/注。各策略在 ${bt.evalDraws * bt.trialsPerDraw} 次独立回测中均围绕理论期望收敛，实证验证了历史开奖序列的独立同分布特征。`}
               </p>
             </div>
           ` : ''}
@@ -2356,18 +3286,20 @@
               ` : `
                 <div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
                   <div class="font-semibold">智能粘贴识别 (支持开奖公告原文 / 多行表格)</div>
-                  <textarea id="inp-batch" rows="3" placeholder="${game.id === 'dlt' ? '例：大乐透第26144期 2026-12-16 前区02 09 15 24 31 后区04 11 或 26144|2026-12-16|0209152431|0411' : '例：双色球第2026144期（2026-12-15）红球10 13 27 30 31 32，蓝球08'}" class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs"></textarea>
+                  <textarea id="inp-batch" rows="3" placeholder="${game.id === 'dlt' ? '例：大乐透第26144期 2026-12-16 前区02 09 15 24 31 后区04 11 或 26144|2026-12-16|0209152431|0411' : (game.id === 'ssq' ? '例：双色球第2026144期（2026-12-15）红球10 13 27 30 31 32，蓝球08' : (game.id === 'p3' ? '例：排列3第26336期 2026-12-16 5 5 0 或 26336|2026-12-16|550|' : '例：排列5第26336期 2026-12-16 0 8 8 1 0 或 26336|2026-12-16|08810|'))}" class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs"></textarea>
                   <button type="button" onclick="handleBatchImport()" class="w-full min-h-[36px] rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-semibold">智能识别并导入</button>
                 </div>
 
                 <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
                   <div class="font-semibold">单期手动录入 (${game.name})</div>
                   <div class="grid grid-cols-2 gap-2">
-                    <input id="inp-issue" type="text" placeholder="期号 如 ${game.id === 'dlt' ? '26144' : '2026145'}" class="min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
+                    <input id="inp-issue" type="text" placeholder="期号 如 ${game.id === 'dlt' ? '26144' : (game.id === 'ssq' ? '2026145' : '26336')}" class="min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
                     <input id="inp-date" type="text" placeholder="日期 如 2026-12-16" class="min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
                   </div>
-                  <input id="inp-main" type="text" placeholder="${game.mainLabel}(${game.mainCount}个,空格分隔 如 ${game.id === 'dlt' ? '02 09 15 24 31' : '03 08 14 19 25 31'})" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
-                  <input id="inp-spec" type="text" placeholder="${game.specLabel}(${game.specCount}个,空格分隔 如 ${game.id === 'dlt' ? '04 11' : '09'})" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
+                  <input id="inp-main" type="text" placeholder="${isPos ? `${game.mainLabel}(${game.mainCount}位0-9,可重号 如 ${game.id === 'p3' ? '5 0 9 或 509' : '5 0 9 0 8 或 50908'})` : `${game.mainLabel}(${game.mainCount}个,空格分隔 如 ${game.id === 'dlt' ? '02 09 15 24 31' : '03 08 14 19 25 31'})`}" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
+                  ${game.specCount > 0 ? `
+                    <input id="inp-spec" type="text" placeholder="${game.specLabel}(${game.specCount}个,空格分隔 如 ${game.id === 'dlt' ? '04 11' : '09'})" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
+                  ` : ''}
                   <div class="flex gap-2">
                     <button type="button" onclick="handleAddDraw()" class="flex-1 min-h-[38px] rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">添加并重算统计</button>
                     <button type="button" onclick="resetOfficialData()" class="min-h-[38px] px-3 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)]">还原内置</button>
@@ -2404,7 +3336,10 @@
     function copyGenerated(idx) {
       const item = state.generatedHistory[idx];
       if (!item) return;
-      const payload = `${item.gameName} [${item.stratName}] ${item.main.map(pad2).join(' ')} + ${item.spec.map(pad2).join(' ')} (和值${item.ana.sum} 奇偶${item.ana.odd}:${item.ana.even} 跨度${item.ana.span} AC${item.ana.ac})`;
+      const itemGame = GAMES[item.gameId] || GAMES[state.gameId];
+      const payload = itemGame.type === 'positional'
+        ? `${item.gameName} [${item.stratName}] ${item.main.map(n => formatBallNum(n, itemGame)).join(' ')} (${item.ana.patternLabel} 和值${item.ana.sum}/尾${item.ana.sumTail} 奇偶${item.ana.odd}:${item.ana.even} 跨度${item.ana.span})`
+        : `${item.gameName} [${item.stratName}] ${item.main.map(pad2).join(' ')} + ${item.spec.map(pad2).join(' ')} (和值${item.ana.sum} 奇偶${item.ana.odd}:${item.ana.even} 跨度${item.ana.span} AC${item.ana.ac})`;
       copyText(payload);
     }
 
@@ -2437,8 +3372,10 @@
       const game = GAMES[state.gameId];
       const winDraws = getWindowDraws();
       const stratObj = STRATEGIES.find(s => s.id === state.strategy);
-      const availablePool = game.mainMax - state.excludedMain.length;
-      if (availablePool < game.mainCount) {
+      const poolSize = game.type === 'positional' ? 10 : game.mainMax;
+      const minRequired = game.type === 'positional' ? 1 : game.mainCount;
+      const availablePool = poolSize - state.excludedMain.length;
+      if (availablePool < minRequired) {
         showToast('杀号过多，剩余号码不足以构成一注');
         return;
       }
@@ -2469,7 +3406,7 @@
 
     function toggleDataMode() {
       state.dataMode = state.dataMode === 'official' ? 'montecarlo' : 'official';
-      state.backtestResult = { dlt: null, ssq: null };
+      state.backtestResult = { dlt: null, ssq: null, p3: null, p5: null };
       state.selectedBall = null;
       renderAll();
       showToast(state.dataMode === 'montecarlo' ? '已切换至蒙特卡洛纯随机对照组' : '已切换回 2026 官方实测数据');
@@ -2487,19 +3424,34 @@
       const game = GAMES[state.gameId];
       const issue = (document.getElementById('inp-issue')?.value || '').trim();
       const date = (document.getElementById('inp-date')?.value || '').trim() || '2026-12-16';
-      const mainRaw = (document.getElementById('inp-main')?.value || '').trim().split(/[\s,，+]+/).filter(Boolean).map(Number);
-      const specRaw = (document.getElementById('inp-spec')?.value || '').trim().split(/[\s,，+]+/).filter(Boolean).map(Number);
+      const rawMainStr = (document.getElementById('inp-main')?.value || '').trim();
 
       if (!/^\d{5,8}$/.test(issue)) return showToast('请输入有效数字期号');
-      const mainSet = new Set(mainRaw);
-      const specSet = new Set(specRaw);
-      if (mainRaw.length !== game.mainCount || mainSet.size !== game.mainCount || mainRaw.some(n => !Number.isInteger(n) || n < 1 || n > game.mainMax)) {
-        return showToast(`${game.mainLabel}需为 ${game.mainCount} 个 1-${game.mainMax} 不重复整数`);
+
+      let entry;
+      if (game.type === 'positional') {
+        const compactDigits = rawMainStr.replace(/\s+/g, '');
+        const mainRaw = /^\d+$/.test(compactDigits) && compactDigits.length === game.mainCount
+          ? compactDigits.split('').map(Number)
+          : rawMainStr.split(/[\s,，+]+/).filter(Boolean).map(Number);
+        if (mainRaw.length !== game.mainCount || mainRaw.some(n => !Number.isInteger(n) || n < 0 || n > 9)) {
+          return showToast(`${game.mainLabel}需为 ${game.mainCount} 位 0-9 整数（可重号）`);
+        }
+        entry = { issue, date, main: mainRaw, spec: [] };
+      } else {
+        const mainRaw = rawMainStr.split(/[\s,，+]+/).filter(Boolean).map(Number);
+        const specRaw = (document.getElementById('inp-spec')?.value || '').trim().split(/[\s,，+]+/).filter(Boolean).map(Number);
+        const mainSet = new Set(mainRaw);
+        const specSet = new Set(specRaw);
+        if (mainRaw.length !== game.mainCount || mainSet.size !== game.mainCount || mainRaw.some(n => !Number.isInteger(n) || n < 1 || n > game.mainMax)) {
+          return showToast(`${game.mainLabel}需为 ${game.mainCount} 个 1-${game.mainMax} 不重复整数`);
+        }
+        if (specRaw.length !== game.specCount || specSet.size !== game.specCount || specRaw.some(n => !Number.isInteger(n) || n < 1 || n > game.specMax)) {
+          return showToast(`${game.specLabel}需为 ${game.specCount} 个 1-${game.specMax} 不重复整数`);
+        }
+        entry = { issue, date, main: [...mainSet].sort((a, b) => a - b), spec: [...specSet].sort((a, b) => a - b) };
       }
-      if (specRaw.length !== game.specCount || specSet.size !== game.specCount || specRaw.some(n => !Number.isInteger(n) || n < 1 || n > game.specMax)) {
-        return showToast(`${game.specLabel}需为 ${game.specCount} 个 1-${game.specMax} 不重复整数`);
-      }
-      const entry = { issue, date, main: [...mainSet].sort((a, b) => a - b), spec: [...specSet].sort((a, b) => a - b) };
+
       state.customAdds[game.id] = state.customAdds[game.id].filter(d => d.issue !== issue);
       state.customAdds[game.id].push(entry);
       saveCustomAdds();
@@ -2563,17 +3515,19 @@
 
         const rDlt = mergeSyncedDraws('dlt', data.dlt || []);
         const rSsq = mergeSyncedDraws('ssq', data.ssq || []);
-        const totalAdded = rDlt.addedCount + rSsq.addedCount;
+        const rP3 = mergeSyncedDraws('p3', data.p3 || []);
+        const rP5 = mergeSyncedDraws('p5', data.p5 || []);
+        const totalAdded = rDlt.addedCount + rSsq.addedCount + rP3.addedCount + rP5.addedCount;
         state.dataMode = 'official';
         const nowTime = new Date().toTimeString().slice(0, 5);
-        const srcLabel = usedStaticFallback ? '静态快照' : (data.sources?.dlt || data.sources?.ssq || 'online');
+        const srcLabel = usedStaticFallback ? '静态快照' : (data.sources?.dlt || data.sources?.ssq || data.sources?.p3 || data.sources?.p5 || 'online');
         state.lastSyncStatus = `${nowTime} · ${srcLabel} · 新增${totalAdded}期`;
         saveSyncConfig();
         state.isSyncing = false;
         renderAll();
         showToast(totalAdded > 0
-          ? `同步完成：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue} (+${totalAdded}期)`
-          : `已是最新：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue}`);
+          ? `同步完成：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue} · 排3 ${rP3.latestIssue} · 排5 ${rP5.latestIssue} (+${totalAdded}期)`
+          : `已是最新：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue} · 排3 ${rP3.latestIssue} · 排5 ${rP5.latestIssue}`);
       } catch (err) {
         state.isSyncing = false;
         state.syncNotice = `自动联网失败（${err?.message || 'CORS/网络受限'}）。可在下方填入自建同步地址，或直接复制官网/微信开奖公告到「智能粘贴识别」。`;
@@ -2631,16 +3585,19 @@
 
       const game = GAMES[state.gameId];
       const winDraws = getWindowDraws();
-      const isMain = state.trendZone === 'main';
-      const maxNum = isMain ? game.mainMax : game.specMax;
+      const isPos = game.type === 'positional';
+      const isMain = isPos || state.trendZone === 'main';
+      const maxNum = isPos ? 10 : (isMain ? game.mainMax : game.specMax);
       const pickCount = isMain ? game.mainCount : game.specCount;
-      const stats = computeNumberStats(winDraws, maxNum, pickCount, isMain ? 'main' : 'spec');
+      const stats = isPos
+        ? computePositionalStats(winDraws, game, state.trendPos)
+        : computeNumberStats(winDraws, maxNum, pickCount, isMain ? 'main' : 'spec');
 
       if (state.omissionSort === 'omit') stats.sort((a, b) => b.currentOmission - a.currentOmission || a.num - b.num);
       else if (state.omissionSort === 'freq') stats.sort((a, b) => b.count - a.count || a.num - b.num);
 
       const containerW = wrap.parentElement ? wrap.parentElement.clientWidth : 340;
-      const cssW = Math.max(containerW, maxNum * 24 + 44);
+      const cssW = Math.max(containerW, stats.length * 24 + 44);
       const cssH = 220;
       const ctx = setupCanvas(canvas, cssW, cssH);
       const colors = getThemeColors();
@@ -2709,7 +3666,7 @@
         ctx.fillStyle = colors.muted;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(pad2(s.num), cx, padT + plotH + 6);
+        ctx.fillText(formatBallNum(s.num, game), cx, padT + plotH + 6);
       });
     }
 
@@ -2729,8 +3686,9 @@
       const padL = 36, padR = 12, padT = 16, padB = 26;
       const plotW = cssW - padL - padR;
       const plotH = cssH - padT - padB;
-      const yMin = Math.min(th.sumMean - 2.2 * th.sumStd, ...sums) - 4;
-      const yMax = Math.max(th.sumMean + 2.2 * th.sumStd, ...sums) + 4;
+      const yPad = game.type === 'positional' ? 2 : 4;
+      const yMin = Math.min(th.sumMean - 2.2 * th.sumStd, ...sums) - yPad;
+      const yMax = Math.max(th.sumMean + 2.2 * th.sumStd, ...sums) + yPad;
       const toY = v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
       ctx.clearRect(0, 0, cssW, cssH);
@@ -2738,7 +3696,7 @@
 
       const yUpper = toY(th.sumMean + th.sumStd);
       const yLower = toY(th.sumMean - th.sumStd);
-      ctx.fillStyle = game.id === 'dlt' ? 'rgba(37, 99, 235, 0.12)' : 'rgba(220, 38, 38, 0.12)';
+      ctx.fillStyle = game.bandRgba || 'rgba(37, 99, 235, 0.12)';
       ctx.fillRect(padL, yUpper, plotW, yLower - yUpper);
 
       const gridVals = [Math.round(th.sumMean - th.sumStd), Math.round(th.sumMean), Math.round(th.sumMean + th.sumStd)];
@@ -2799,9 +3757,16 @@
       const ctx = setupCanvas(canvas, cssW, cssH);
       const colors = getThemeColors();
 
-      const binStart = game.id === 'dlt' ? 30 : 40;
-      const binStep = 15;
-      const binCount = 8;
+      const histCfg = game.id === 'dlt'
+        ? { start: 30, step: 15, count: 8 }
+        : game.id === 'ssq'
+          ? { start: 40, step: 15, count: 8 }
+          : game.id === 'p3'
+            ? { start: 0, step: 4, count: 7 }
+            : { start: 5, step: 5, count: 8 };
+      const binStart = histCfg.start;
+      const binStep = histCfg.step;
+      const binCount = histCfg.count;
       const bins = new Array(binCount).fill(0);
       for (const s of sums) {
         let idx = Math.floor((s - binStart) / binStep);
@@ -2827,7 +3792,7 @@
         const x = padL + idx * stepW + stepW * 0.14;
         const w = stepW * 0.72;
         const y = padT + plotH - barH;
-        ctx.fillStyle = game.id === 'dlt' ? 'rgba(37, 99, 235, 0.45)' : 'rgba(220, 38, 38, 0.45)';
+        ctx.fillStyle = game.histRgba || 'rgba(37, 99, 235, 0.45)';
         ctx.fillRect(x, y, w, barH);
 
         ctx.fillStyle = colors.muted;
