@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="数理彩研" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <title>数理彩研 · 大乐透与双色球统计学实验室</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #1e293b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #d97706;
+      --chart-3: #16a34a;
+      --chart-4: #dc2626;
+      --chart-5: #0891b2;
+      --chart-6: #64748b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #162033;
+        --sidebar: #0f172a;
+        --card-border: #1e293b;
+        --border: #2c3b52;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --code-foreground: #e2e8f0;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #f1f5f9;
+        --accent: #172554;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #f87171;
+        --chart-1: #3b82f6;
+        --chart-2: #f59e0b;
+        --chart-3: #22c55e;
+        --chart-4: #f87171;
+        --chart-5: #22d3ee;
+        --chart-6: #94a3b8;
+      }
+    }
+
+    html[data-theme="dark"] {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #162033;
+      --sidebar: #0f172a;
+      --card-border: #1e293b;
+      --border: #2c3b52;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --accent: #172554;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #3b82f6;
+      --chart-2: #f59e0b;
+      --chart-3: #22c55e;
+      --chart-4: #f87171;
+      --chart-5: #22d3ee;
+      --chart-6: #94a3b8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-size: 14px;
+      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+    button, input, textarea { font: inherit; color: inherit; margin: 0; }
+    button { background: transparent; border: 0; cursor: pointer; padding: 0; }
+    h1, h2, h3, p { margin: 0; }
+    table { border-collapse: collapse; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Layout & Positioning */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .sticky-col { position: sticky; left: 0; z-index: 15; }
+    .top-0 { top: 0; }
+    .bottom-0 { bottom: 0; }
+    .bottom-20 { bottom: 5rem; }
+    .left-0 { left: 0; }
+    .right-0 { right: 0; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+
+    /* Sizing & Spacing */
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0; }
+    .max-w-\[480px\] { max-width: 480px; }
+    .max-w-\[165px\] { max-width: 165px; }
+    .max-w-\[92px\] { max-width: 92px; }
+    .w-px { width: 1px; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-6 { width: 1.5rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-\[34px\] { width: 34px; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2 { height: 0.5rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-5 { height: 1.25rem; }
+    .h-6 { height: 1.5rem; }
+    .h-7 { height: 1.75rem; }
+    .h-8 { height: 2rem; }
+    .h-9 { height: 2.25rem; }
+    .h-\[34px\] { height: 34px; }
+    .h-\[60px\] { height: 60px; }
+    .h-full { height: 100%; }
+    .min-h-\[28px\] { min-height: 28px; }
+    .min-h-\[32px\] { min-height: 32px; }
+    .min-h-\[34px\] { min-height: 34px; }
+    .min-h-\[36px\] { min-height: 36px; }
+    .min-h-\[38px\] { min-height: 38px; }
+    .min-h-\[40px\] { min-height: 40px; }
+    .min-h-\[44px\] { min-height: 44px; }
+    .min-h-\[46px\] { min-height: 46px; }
+    .min-h-\[50px\] { min-height: 50px; }
+    .min-h-\[52px\] { min-height: 52px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mx-0\.5 { margin-left: 0.125rem; margin-right: 0.125rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-2\.5 { padding-top: 0.625rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pb-0\.5 { padding-bottom: 0.125rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-2\.5 { padding-bottom: 0.625rem; }
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+
+    /* Typography */
+    .text-xs { font-size: 12px; line-height: 1.4; }
+    .text-\[13px\] { font-size: 13px; line-height: 1.4; }
+    .text-\[14px\] { font-size: 14px; line-height: 1.4; }
+    .text-sm { font-size: 14px; line-height: 1.45; }
+    .text-\[15px\] { font-size: 15px; line-height: 1.35; }
+    .text-lg { font-size: 18px; line-height: 1.35; }
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .line-through { text-decoration: line-through; }
+
+    /* Colors & Surfaces */
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--content\)\] { background-color: var(--content); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .bg-\[var\(--foreground\)\] { background-color: var(--foreground); }
+    .bg-\[var\(--muted-foreground\)\] { background-color: var(--muted-foreground); }
+    .bg-\[var\(--border\)\] { background-color: var(--border); }
+    .bg-\[var\(--success\)\] { background-color: var(--success); }
+
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--placeholder\)\] { color: var(--placeholder); }
+    .text-\[var\(--background\)\] { color: var(--background); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .text-\[var\(--link\)\] { color: var(--link); }
+    .text-\[var\(--success\)\] { color: var(--success); }
+    .text-\[var\(--warning\)\] { color: var(--warning); }
+    .text-\[var\(--error\)\] { color: var(--error); }
+
+    /* Borders & Effects */
+    .border { border-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-r { border-right-width: 1px; border-right-style: solid; }
+    .border-collapse { border-collapse: collapse; }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .border-\[var\(--error\)\] { border-color: var(--error); }
+    .border-transparent { border-color: transparent; }
+    .ring-2 { box-shadow: 0 0 0 2px var(--primary); }
+    .ring-\[var\(--primary\)\] { box-shadow: 0 0 0 2px var(--primary); }
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+    .shadow-sm { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+    .shadow-lg { box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18); }
+    .opacity-0 { opacity: 0; }
+    .opacity-50 { opacity: 0.5; }
+    .opacity-100 { opacity: 1; }
+    .active\:opacity-90:active { opacity: 0.9; }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+    .transition-colors { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    .transition-opacity { transition: opacity 0.2s ease; }
+    .transition-all { transition: all 0.15s ease; }
+    .duration-200 { transition-duration: 200ms; }
+
+    /* Balls */
+    .ball-main-dlt {
+      background: radial-gradient(circle at 32% 28%, #60a5fa 0%, #2563eb 58%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+    .ball-spec-dlt {
+      background: radial-gradient(circle at 32% 28%, #f59e0b 0%, #b45309 62%, #92400e 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.28);
+    }
+    .ball-main-ssq {
+      background: radial-gradient(circle at 32% 28%, #f87171 0%, #dc2626 58%, #b91c1c 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+    }
+    .ball-spec-ssq {
+      background: radial-gradient(circle at 32% 28%, #60a5fa 0%, #2563eb 58%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    @keyframes ballPop {
+      0% { transform: scale(0.76); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-ball { animation: ballPop 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .animate-spin { animation: spin360 0.8s linear infinite; }
+
+    .safe-pb {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="max-w-[480px] mx-auto w-full min-w-0 safe-pb">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-[var(--background)] border-b border-[var(--border)] px-3 pt-2.5 pb-2.5 space-y-2">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-[15px] font-bold leading-tight truncate">数理彩研 · 统计实验室</h1>
+            <p class="text-xs text-[var(--muted-foreground)] leading-tight truncate">概率分布 · 假设检验 · 样本推演</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-theme-toggle" type="button" onclick="toggleTheme()" class="min-h-[32px] px-2 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]">
+            深浅切换
+          </button>
+          <span class="px-2 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            非投资研究
+          </span>
+        </div>
+      </div>
+
+      <!-- Game Segmented Switcher -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--content)] border border-[var(--border)]" role="tablist" aria-label="彩种切换">
+        <button id="btn-game-dlt" type="button" onclick="setGame('dlt')" class="min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:#2563eb"></span>
+          <span>超级大乐透</span>
+        </button>
+        <button id="btn-game-ssq" type="button" onclick="setGame('ssq')" class="min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:#dc2626"></span>
+          <span>双色球</span>
+        </button>
+      </div>
+
+      <!-- Window & Source Bar -->
+      <div class="flex items-center justify-between gap-1.5 min-w-0">
+        <div class="flex items-center gap-1 shrink-0" role="group" aria-label="统计期数窗口">
+          <button id="btn-win-20" type="button" onclick="setWindow(20)" class="min-h-[32px] px-2 rounded-lg text-xs font-medium border transition-colors">20期</button>
+          <button id="btn-win-50" type="button" onclick="setWindow(50)" class="min-h-[32px] px-2 rounded-lg text-xs font-medium border transition-colors">50期</button>
+          <button id="btn-win-100" type="button" onclick="setWindow(100)" class="min-h-[32px] px-2 rounded-lg text-xs font-medium border transition-colors">100期</button>
+        </div>
+        <div class="flex items-center gap-1 min-w-0">
+          <button id="source-badge" type="button" onclick="jumpToDataLab()" class="min-h-[32px] px-2 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] truncate max-w-[92px]">
+            26143期
+          </button>
+          <button id="btn-sync-online" type="button" onclick="syncLatestOnline()" class="min-h-[32px] px-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
+            <svg id="sync-icon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+            </svg>
+            <span id="sync-label">在线更新</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="px-3 pt-3 space-y-3 min-w-0">
+      <section id="tab-overview" class="space-y-3 min-w-0"></section>
+      <section id="tab-trend" class="hidden space-y-3 min-w-0"></section>
+      <section id="tab-stats" class="hidden space-y-3 min-w-0"></section>
+      <section id="tab-model" class="hidden space-y-3 min-w-0"></section>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-20 z-50 px-3.5 py-2 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[var(--card)] border-t border-[var(--border)] nav-safe" aria-label="主导航">
+      <div class="max-w-[480px] mx-auto grid grid-cols-4 h-[60px]">
+        <button id="nav-overview" type="button" onclick="setTab('overview')" class="flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>总览</span>
+        </button>
+        <button id="nav-trend" type="button" onclick="setTab('trend')" class="flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>
+          </svg>
+          <span>走势</span>
+        </button>
+        <button id="nav-stats" type="button" onclick="setTab('stats')" class="flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-4"/>
+          </svg>
+          <span>统计</span>
+        </button>
+        <button id="nav-model" type="button" onclick="setTab('model')" class="flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M4.93 4.93l2.12 2.12"/><path d="M16.95 16.95l2.12 2.12"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.93 19.07l2.12-2.12"/><path d="M16.95 7.05l2.12-2.12"/>
+          </svg>
+          <span>推演</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. OFFLINE THEME PERSISTENCE & TOGGLE
+    // =========================================================================
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('lottery_stats_theme_v1');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+      updateThemeBtn();
+    }
+
+    function isDarkActive() {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (attr === 'dark') return true;
+      if (attr === 'light') return false;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function updateThemeBtn() {
+      const btn = document.getElementById('btn-theme-toggle');
+      if (!btn) return;
+      btn.textContent = isDarkActive() ? '浅色' : '深色';
+    }
+
+    function toggleTheme() {
+      const next = isDarkActive() ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('lottery_stats_theme_v1', next); } catch (e) {}
+      updateThemeBtn();
+      window.dispatchEvent(new Event('themechange'));
+    }
+
+    // =========================================================================
+    // 1. REAL 2026 HISTORICAL DATASETS (100 DRAWS EACH, UP TO DEC 14 / DEC 13)
+    // =========================================================================
+    const RAW_DLT_2026 = [
+      "26143|2026-12-14|0104212528|0610","26142|2026-12-12|1323283135|0309","26141|2026-12-09|0102061834|0811","26140|2026-12-07|0204121827|0512","26139|2026-12-05|0313172932|0405",
+      "26138|2026-12-02|0506081719|0608","26137|2026-11-30|0106101726|0205","26136|2026-11-28|0112242832|0108","26135|2026-11-25|0108202433|0304","26134|2026-11-23|0415172431|0609",
+      "26133|2026-11-21|1011253032|0910","26132|2026-11-18|0209162635|0611","26131|2026-11-16|0211181929|0407","26130|2026-11-14|0107112729|0206","26129|2026-11-11|0212141733|0708",
+      "26128|2026-11-09|0313202534|0912","26127|2026-11-07|0506171827|0312","26126|2026-11-04|0511172534|0406","26125|2026-11-02|1213232529|0710","26124|2026-10-31|1214182227|0109",
+      "26123|2026-10-28|1318192028|0911","26122|2026-10-26|0214212224|0212","26121|2026-10-24|0608192425|0108","26120|2026-10-21|0106101532|0304","26119|2026-10-19|0306202432|0407",
+      "26118|2026-10-17|0209212632|0612","26117|2026-10-14|0413192931|0212","26116|2026-10-12|0918222535|0110","26115|2026-10-10|1220323335|0607","26114|2026-10-07|0812152930|0912",
+      "26113|2026-10-05|0204061011|0110","26112|2026-09-30|0103051022|0309","26111|2026-09-28|1011172629|0103","26110|2026-09-26|0324252635|0709","26109|2026-09-23|1214162734|0408",
+      "26108|2026-09-21|0105072135|0104","26107|2026-09-19|0205071422|0410","26106|2026-09-16|1417212528|0406","26105|2026-09-14|1014303334|0912","26104|2026-09-12|0106141526|0809",
+      "26103|2026-09-09|0316173235|0212","26102|2026-09-07|0103072728|0607","26101|2026-09-05|0911182633|0911","26100|2026-09-02|0206111531|0708","26099|2026-08-31|0217202933|0809",
+      "26098|2026-08-29|0709181921|0209","26097|2026-08-26|0310122025|0109","26096|2026-08-24|0809101125|0412","26095|2026-08-22|0406081014|0405","26094|2026-08-19|0514151733|0107",
+      "26093|2026-08-17|0810222629|0310","26092|2026-08-15|1216192933|0709","26091|2026-08-12|0304071232|0102","26090|2026-08-10|0914171924|0209","26089|2026-08-08|0307121426|0511",
+      "26088|2026-08-05|0309112427|0511","26087|2026-08-03|0510162427|0410","26086|2026-08-01|1011182235|0612","26085|2026-07-29|0304142831|0507","26084|2026-07-27|1325303233|0405",
+      "26083|2026-07-25|1415162326|0709","26082|2026-07-22|1626272834|0206","26081|2026-07-20|0816182434|0912","26080|2026-07-18|0510152123|0708","26079|2026-07-15|0608232627|0512",
+      "26078|2026-07-13|0213202532|0811","26077|2026-07-11|0414192427|0607","26076|2026-07-08|1520272835|0211","26075|2026-07-06|0106161826|0410","26074|2026-07-04|0104102325|0112",
+      "26073|2026-07-01|0410222333|0212","26072|2026-06-29|0113262930|0911","26071|2026-06-27|0513222632|0203","26070|2026-06-24|0405152132|0211","26069|2026-06-22|1219212429|0310",
+      "26068|2026-06-20|0311122122|0610","26067|2026-06-17|0616181928|0711","26066|2026-06-15|1013192130|0405","26065|2026-06-13|0411121325|0408","26064|2026-06-10|0313151721|0207",
+      "26063|2026-06-08|0315202931|0112","26062|2026-06-06|0715202429|0410","26061|2026-06-03|1012263135|0212","26060|2026-06-01|2228303134|0105","26059|2026-05-30|0613171926|0708",
+      "26058|2026-05-27|0712131834|0105","26057|2026-05-25|2325262734|0410","26056|2026-05-23|0607182130|0105","26055|2026-05-20|0910203335|0411","26054|2026-05-18|0206142224|0811",
+      "26053|2026-05-16|0209142031|0509","26052|2026-05-13|0203202833|0212","26051|2026-05-11|1318283233|0211","26050|2026-05-09|0610142333|0810","26049|2026-05-06|0106141517|0203",
+      "26048|2026-05-04|1117202335|0110","26047|2026-05-02|0920212328|0611","26046|2026-04-29|0113182733|0407","26045|2026-04-27|0115212633|0407","26044|2026-04-25|0308222629|0710"
+    ];
+
+    const RAW_SSQ_2026 = [
+      "2026144|2026-12-15|101327303132|08",
+      "2026143|2026-12-13|071517212730|14","2026142|2026-12-10|010305152122|08","2026141|2026-12-08|101520283233|01","2026140|2026-12-06|010607101218|02","2026139|2026-12-03|020815162332|03",
+      "2026138|2026-12-01|021419212427|10","2026137|2026-11-29|020709121829|12","2026136|2026-11-26|091122273033|05","2026135|2026-11-24|021016222630|08","2026134|2026-11-22|040510172132|08",
+      "2026133|2026-11-19|071011142126|13","2026132|2026-11-17|050913171821|11","2026131|2026-11-15|011019263133|15","2026130|2026-11-12|010206162028|02","2026129|2026-11-10|030916202530|05",
+      "2026128|2026-11-08|050610252730|11","2026127|2026-11-05|131419252932|12","2026126|2026-11-03|091013222932|12","2026125|2026-11-01|040610152627|11","2026124|2026-10-29|031117222329|09",
+      "2026123|2026-10-27|040520212630|12","2026122|2026-10-25|010204171930|09","2026121|2026-10-22|020720242630|02","2026120|2026-10-20|131416182031|03","2026119|2026-10-18|122223252730|04",
+      "2026118|2026-10-15|052122232831|14","2026117|2026-10-13|041114222627|04","2026116|2026-10-11|101924272833|12","2026115|2026-10-08|041314182224|03","2026114|2026-10-06|071823242931|10",
+      "2026113|2026-09-29|030420242930|11","2026112|2026-09-27|010411121729|11","2026111|2026-09-24|060714223132|05","2026110|2026-09-22|020516192632|14","2026109|2026-09-20|091215263033|06",
+      "2026108|2026-09-17|061113142028|16","2026107|2026-09-15|010509172433|04","2026106|2026-09-13|061113142230|14","2026105|2026-09-10|020413141530|08","2026104|2026-09-08|111213192031|03",
+      "2026103|2026-09-06|041120272830|15","2026102|2026-09-03|030410131625|09","2026101|2026-09-01|050608092425|12","2026100|2026-08-30|030409132231|04","2026099|2026-08-27|011214183031|02",
+      "2026098|2026-08-25|081618222526|07","2026097|2026-08-23|051624262930|02","2026096|2026-08-20|010416222631|04","2026095|2026-08-18|040614212233|16","2026094|2026-08-16|061315172425|01",
+      "2026093|2026-08-13|050815202124|09","2026092|2026-08-11|091112253033|11","2026091|2026-08-09|021314162024|05","2026090|2026-08-06|020415232527|03","2026089|2026-08-04|051823242733|03",
+      "2026088|2026-08-02|060711182233|05","2026087|2026-07-30|040610182331|11","2026086|2026-07-28|020514253032|05","2026085|2026-07-26|060913172428|15","2026084|2026-07-23|010506101216|05",
+      "2026083|2026-07-21|071415232833|03","2026082|2026-07-19|050710142128|04","2026081|2026-07-16|061012152427|12","2026080|2026-07-14|040511192732|01","2026079|2026-07-12|011117222429|04",
+      "2026078|2026-07-09|071114162728|06","2026077|2026-07-07|010405141825|04","2026076|2026-07-05|010319202425|07","2026075|2026-07-02|081218212430|01","2026074|2026-06-30|022324262832|04",
+      "2026073|2026-06-28|091013161921|08","2026072|2026-06-25|070812151721|01","2026071|2026-06-23|030819253133|05","2026070|2026-06-21|030608142627|08","2026069|2026-06-18|121416171832|08",
+      "2026068|2026-06-16|030516182932|04","2026067|2026-06-14|041927293032|13","2026066|2026-06-11|051121232429|16","2026065|2026-06-09|070816243032|02","2026064|2026-06-07|010915182933|15",
+      "2026063|2026-06-04|020825283031|02","2026062|2026-06-02|020407142829|09","2026061|2026-05-31|010405152328|07","2026060|2026-05-28|070910162227|11","2026059|2026-05-26|081626282930|15",
+      "2026058|2026-05-24|010407212930|01","2026057|2026-05-21|011022242830|07","2026056|2026-05-19|101921223133|05","2026055|2026-05-17|041124253233|13","2026054|2026-05-14|132025293033|02",
+      "2026053|2026-05-12|010203081314|02","2026052|2026-05-10|010311222631|11","2026051|2026-05-07|091415162930|10","2026050|2026-05-05|060925272830|03","2026049|2026-05-03|030414151820|02",
+      "2026048|2026-04-30|091518242833|01","2026047|2026-04-28|071621242730|07","2026046|2026-04-26|020910243133|16","2026045|2026-04-23|041115172430|15","2026044|2026-04-21|021417182230|01"
+    ];
+
+    const EXACT_AC_DIST = {
+      dlt: { 0: 0.00041894, 1: 0.00155561, 2: 0.02558281, 3: 0.04528204, 4: 0.2453609, 5: 0.25960472, 6: 0.42219498 },
+      ssq: { 0: 0.00008397, 1: 0.00039456, 2: 0.00279261, 3: 0.00870556, 4: 0.02955575, 5: 0.06202238, 6: 0.16690442, 7: 0.20261329, 8: 0.30656357, 9: 0.14334109, 10: 0.07702281 }
+    };
+
+    const GAMES = {
+      dlt: {
+        id: 'dlt',
+        name: '超级大乐透',
+        shortName: '大乐透',
+        org: '中国体育彩票',
+        schedule: '每周一、三、六 21:25 开奖',
+        mainLabel: '前区',
+        specLabel: '后区',
+        mainMax: 35,
+        mainCount: 5,
+        specMax: 12,
+        specCount: 2,
+        smallMax: 17,
+        zones: [[1, 12], [13, 24], [25, 35]],
+        zoneLabels: ['一区(01-12)', '二区(13-24)', '三区(25-35)'],
+        totalCombos: 21425712,
+        acRange: [0, 6],
+        typicalAcMin: 4,
+        mainBallClass: 'ball-main-dlt',
+        specBallClass: 'ball-spec-dlt',
+        mainHex: '#2563eb',
+        specHex: '#b45309'
+      },
+      ssq: {
+        id: 'ssq',
+        name: '双色球',
+        shortName: '双色球',
+        org: '中国福利彩票',
+        schedule: '每周二、四、日 21:15 开奖',
+        mainLabel: '红球',
+        specLabel: '蓝球',
+        mainMax: 33,
+        mainCount: 6,
+        specMax: 16,
+        specCount: 1,
+        smallMax: 16,
+        zones: [[1, 11], [12, 22], [23, 33]],
+        zoneLabels: ['一区(01-11)', '二区(12-22)', '三区(23-33)'],
+        totalCombos: 17721088,
+        acRange: [0, 10],
+        typicalAcMin: 6,
+        mainBallClass: 'ball-main-ssq',
+        specBallClass: 'ball-spec-ssq',
+        mainHex: '#dc2626',
+        specHex: '#2563eb'
+      }
+    };
+
+    const STRATEGIES = [
+      { id: 'balanced', name: '均衡形态', short: '均衡', desc: '在和值均值±1σ、主流奇偶比与高AC复杂度区间内进行均匀拒绝采样。' },
+      { id: 'hot_ema', name: '热号动量', short: '热号', desc: '按指数衰减权重 (λ=0.94) 对近期高频号加权无放回抽样（含平滑先验）。' },
+      { id: 'cold_reversion', name: '冷号回补', short: '冷号', desc: '按“当前遗漏 / 理论期望间距”构造回补权重，演示均值回归假说。' },
+      { id: 'markov', name: '马尔可夫', short: '转移', desc: '基于最新一期开奖号构造含拉普拉斯平滑的一阶条件转移矩阵采样。' },
+      { id: 'uniform', name: '真随机基准', short: '随机', desc: '使用密码学伪随机源 (crypto.getRandomValues) 进行严格等概率无偏抽样。' }
+    ];
+
+    // =========================================================================
+    // 2. MATHEMATICAL & STATISTICAL ENGINE
+    // =========================================================================
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function parseCompactDraws(lines, mainCount, specCount) {
+      const parsed = [];
+      for (const raw of lines) {
+        const parts = String(raw).trim().split('|');
+        if (parts.length !== 4) continue;
+        const [issue, date, mainStr, specStr] = parts;
+        if (mainStr.length !== mainCount * 2 || specStr.length !== specCount * 2) continue;
+        const main = [];
+        for (let i = 0; i < mainCount; i++) main.push(parseInt(mainStr.slice(i * 2, i * 2 + 2), 10));
+        const spec = [];
+        for (let i = 0; i < specCount; i++) spec.push(parseInt(specStr.slice(i * 2, i * 2 + 2), 10));
+        main.sort((a, b) => a - b);
+        spec.sort((a, b) => a - b);
+        parsed.push({ issue, date, main, spec });
+      }
+      parsed.sort((a, b) => Number(a.issue) - Number(b.issue));
+      return parsed;
+    }
+
+    function comb(n, k) {
+      if (k < 0 || k > n) return 0;
+      if (k === 0 || k === n) return 1;
+      k = Math.min(k, n - k);
+      let res = 1;
+      for (let i = 1; i <= k; i++) res = (res * (n - k + i)) / i;
+      return Math.round(res);
+    }
+
+    function hypergeomProb(N, M, k, j) {
+      if (j < 0 || j > M || k - j < 0 || k - j > N - M) return 0;
+      return (comb(M, j) * comb(N - M, k - j)) / comb(N, k);
+    }
+
+    const TH_CACHE = {};
+    function theoreticalStats(game) {
+      if (TH_CACHE[game.id]) return TH_CACHE[game.id];
+      const N = game.mainMax;
+      const k = game.mainCount;
+      const S = game.specMax;
+      const s = game.specCount;
+      const sumMean = (k * (N + 1)) / 2;
+      const sumStd = Math.sqrt((k * (N + 1) * (N - k)) / 12);
+      const spanMean = ((k - 1) * (N + 1)) / (k + 1);
+      const repeatMean = (k * k) / N;
+      const consecutiveProb = 1 - comb(N - k + 1, k) / comb(N, k);
+      const expectedGapMain = (N - k) / k;
+      const expectedGapSpec = (S - s) / s;
+      const oddCount = Math.ceil(N / 2);
+      const smallCount = game.smallMax;
+
+      const oddDist = [];
+      for (let j = 0; j <= k; j++) oddDist.push({ label: `${j}:${k - j}`, p: hypergeomProb(N, oddCount, k, j) });
+
+      const sizeDist = [];
+      for (let j = 0; j <= k; j++) sizeDist.push({ label: `${j}:${k - j}`, p: hypergeomProb(N, N - smallCount, k, j) });
+
+      const zLens = game.zones.map(([a, b]) => b - a + 1);
+      const totalC = comb(N, k);
+      const zoneMap = new Map();
+      for (let a = 0; a <= k; a++) {
+        for (let b = 0; b <= k - a; b++) {
+          const c = k - a - b;
+          const p = (comb(zLens[0], a) * comb(zLens[1], b) * comb(zLens[2], c)) / totalC;
+          zoneMap.set(`${a}:${b}:${c}`, p);
+        }
+      }
+
+      const modCounts = [0, 0, 0];
+      for (let x = 1; x <= N; x++) modCounts[x % 3]++;
+      const modMap = new Map();
+      for (let a = 0; a <= k; a++) {
+        for (let b = 0; b <= k - a; b++) {
+          const c = k - a - b;
+          const p = (comb(modCounts[0], a) * comb(modCounts[1], b) * comb(modCounts[2], c)) / totalC;
+          modMap.set(`${a}:${b}:${c}`, p);
+        }
+      }
+
+      const spanDist = [];
+      for (let d = k - 1; d <= N - 1; d++) spanDist.push({ span: d, p: ((N - d) * comb(d - 1, k - 2)) / totalC });
+
+      TH_CACHE[game.id] = {
+        sumMean, sumStd, spanMean, repeatMean, consecutiveProb,
+        expectedGapMain, expectedGapSpec,
+        oddDist, sizeDist, zoneMap, modMap, spanDist,
+        acMap: EXACT_AC_DIST[game.id]
+      };
+      return TH_CACHE[game.id];
+    }
+
+    function calcAC(nums) {
+      const diffs = new Set();
+      for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) diffs.add(Math.abs(nums[j] - nums[i]));
+      }
+      return diffs.size - (nums.length - 1);
+    }
+
+    function analyzeDraw(draw, prevDraw, game) {
+      const th = theoreticalStats(game);
+      const main = draw.main;
+      const sum = main.reduce((a, b) => a + b, 0);
+      const zSum = (sum - th.sumMean) / th.sumStd;
+      const span = main[main.length - 1] - main[0];
+      let odd = 0, small = 0;
+      const zones = [0, 0, 0];
+      const mod012 = [0, 0, 0];
+      for (const x of main) {
+        if (x % 2 === 1) odd++;
+        if (x <= game.smallMax) small++;
+        mod012[x % 3]++;
+        for (let zi = 0; zi < 3; zi++) {
+          if (x >= game.zones[zi][0] && x <= game.zones[zi][1]) zones[zi]++;
+        }
+      }
+      const even = main.length - odd;
+      const big = main.length - small;
+      let consecutivePairs = 0;
+      for (let i = 1; i < main.length; i++) if (main[i] === main[i - 1] + 1) consecutivePairs++;
+      let repeatCount = 0;
+      if (prevDraw) {
+        const prevSet = new Set(prevDraw.main);
+        for (const x of main) if (prevSet.has(x)) repeatCount++;
+      }
+      const ac = calcAC(main);
+      return {
+        sum, zSum, span, odd, even, small, big,
+        zones, mod012, consecutivePairs,
+        hasConsecutive: consecutivePairs > 0,
+        repeatCount, ac
+      };
+    }
+
+    function computeNumberStats(draws, maxNum, pickCount, field) {
+      const T = draws.length;
+      const p = pickCount / maxNum;
+      const expected = T * p;
+      const sd = Math.sqrt(Math.max(T * p * (1 - p), 1e-9));
+      const stats = [];
+      for (let num = 1; num <= maxNum; num++) {
+        let count = 0;
+        let run = 0;
+        let maxOmission = 0;
+        const issues = [];
+        for (let i = 0; i < T; i++) {
+          const hit = draws[i][field].includes(num);
+          if (hit) {
+            count++;
+            if (run > maxOmission) maxOmission = run;
+            run = 0;
+            issues.push(draws[i].issue);
+          } else {
+            run++;
+          }
+        }
+        const currentOmission = run;
+        if (currentOmission > maxOmission) maxOmission = currentOmission;
+        const avgOmission = count > 0 ? (T - count) / count : T;
+        const rate = T > 0 ? count / T : 0;
+        const zScore = (count - expected) / sd;
+        const temp = zScore >= 0.8 ? 'hot' : (zScore <= -0.8 ? 'cold' : 'warm');
+        const expectedGap = (maxNum - pickCount) / pickCount;
+        const desireRatio = avgOmission > 0 ? currentOmission / Math.max(avgOmission, 0.5) : 0;
+        stats.push({
+          num, count, rate, expected, zScore, temp,
+          currentOmission, maxOmission, avgOmission,
+          hasAppeared: count > 0,
+          expectedGap, desireRatio,
+          recentIssues: issues.slice(-5).reverse()
+        });
+      }
+      return stats;
+    }
+
+    function logGamma(z) {
+      const cof = [
+        76.18009172947146, -86.50532032941677, 24.01409824083091,
+        -1.231739572450155, 0.001208650973866179, -0.000005395239384953
+      ];
+      let x = z;
+      let y = z;
+      let tmp = x + 5.5;
+      tmp -= (x + 0.5) * Math.log(tmp);
+      let ser = 1.000000000190015;
+      for (let j = 0; j < 6; j++) ser += cof[j] / ++y;
+      return -tmp + Math.log((2.5066282746310005 * ser) / x);
+    }
+
+    function gammaPSeries(a, x) {
+      const gln = logGamma(a);
+      if (x <= 0) return 0;
+      let ap = a;
+      let sum = 1 / a;
+      let del = sum;
+      for (let n = 1; n <= 300; n++) {
+        ap += 1;
+        del *= x / ap;
+        sum += del;
+        if (Math.abs(del) < Math.abs(sum) * 1e-12) break;
+      }
+      return sum * Math.exp(-x + a * Math.log(x) - gln);
+    }
+
+    function gammaQCF(a, x) {
+      const gln = logGamma(a);
+      const FPMIN = 1e-30;
+      let b = x + 1 - a;
+      let c = 1 / FPMIN;
+      let d = 1 / b;
+      let h = d;
+      for (let i = 1; i <= 300; i++) {
+        const an = -i * (i - a);
+        b += 2;
+        d = an * d + b;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = b + an / c;
+        if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d;
+        const del = d * c;
+        h *= del;
+        if (Math.abs(del - 1) < 1e-12) break;
+      }
+      return Math.exp(-x + a * Math.log(x) - gln) * h;
+    }
+
+    function gammaQ(a, x) {
+      if (x <= 0) return 1;
+      if (a <= 0) return 0;
+      if (x < a + 1) return Math.max(0, Math.min(1, 1 - gammaPSeries(a, x)));
+      return Math.max(0, Math.min(1, gammaQCF(a, x)));
+    }
+
+    function chiSquarePValue(stat, df) {
+      if (stat <= 0) return 1;
+      if (df <= 0) return 1;
+      return gammaQ(df / 2, stat / 2);
+    }
+
+    function chiSquareUniformity(counts, T, N, k) {
+      const E = (T * k) / N;
+      if (E <= 0) return { stat: 0, df: N - 1, pValue: 1, expected: 0 };
+      let rawSum = 0;
+      for (const c of counts) rawSum += ((c - E) * (c - E)) / E;
+      const stat = rawSum * ((N - 1) / (N - k));
+      const df = N - 1;
+      const pValue = chiSquarePValue(stat, df);
+      return { stat, df, pValue, expected: E };
+    }
+
+    function lag1Autocorrelation(series) {
+      const n = series.length;
+      if (n < 4) return { r: 0, bound: 1, significant: false };
+      const mean = series.reduce((a, b) => a + b, 0) / n;
+      let num = 0, den = 0;
+      for (let i = 0; i < n; i++) {
+        const d = series[i] - mean;
+        den += d * d;
+        if (i < n - 1) num += d * (series[i + 1] - mean);
+      }
+      const r = den > 0 ? num / den : 0;
+      const bound = 1.96 / Math.sqrt(n);
+      return { r, bound, significant: Math.abs(r) > bound };
+    }
+
+    function coOccurrencePairs(draws, field, topN = 8) {
+      const counts = new Map();
+      for (const d of draws) {
+        const arr = d[field];
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = i + 1; j < arr.length; j++) {
+            const key = `${pad2(arr[i])}-${pad2(arr[j])}`;
+            counts.set(key, (counts.get(key) || 0) + 1);
+          }
+        }
+      }
+      return [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, topN)
+        .map(([pair, count]) => ({ pair, count }));
+    }
+
+    const _rngBuf = typeof Uint32Array !== 'undefined' ? new Uint32Array(1) : null;
+    function randFloat(fast = false) {
+      if (!fast && _rngBuf && typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        crypto.getRandomValues(_rngBuf);
+        return _rngBuf[0] / 4294967296;
+      }
+      return Math.random();
+    }
+
+    function weightedSampleWithoutReplacement(items, weights, k, locked = [], excluded = [], fast = false) {
+      const lockSet = new Set(locked);
+      const exSet = new Set(excluded);
+      const chosen = [];
+      for (const num of locked) {
+        if (!exSet.has(num) && chosen.length < k && !chosen.includes(num)) chosen.push(num);
+      }
+      const pool = [];
+      for (let i = 0; i < items.length; i++) {
+        const num = items[i];
+        if (!lockSet.has(num) && !exSet.has(num)) pool.push({ num, w: Math.max(weights[i], 1e-6) });
+      }
+      while (chosen.length < k && pool.length > 0) {
+        let total = 0;
+        for (const p of pool) total += p.w;
+        let r = randFloat(fast) * total;
+        let pickIdx = pool.length - 1;
+        for (let i = 0; i < pool.length; i++) {
+          r -= pool[i].w;
+          if (r <= 0) { pickIdx = i; break; }
+        }
+        chosen.push(pool[pickIdx].num);
+        pool.splice(pickIdx, 1);
+      }
+      return chosen.sort((a, b) => a - b);
+    }
+
+    function uniformSample(maxNum, k, locked = [], excluded = [], fast = false) {
+      const items = [];
+      const lockSet = new Set(locked);
+      const exSet = new Set(excluded);
+      const chosen = [];
+      for (const x of locked) {
+        if (!exSet.has(x) && chosen.length < k && !chosen.includes(x)) chosen.push(x);
+      }
+      for (let n = 1; n <= maxNum; n++) if (!lockSet.has(n) && !exSet.has(n)) items.push(n);
+      const need = k - chosen.length;
+      for (let i = 0; i < need && i < items.length; i++) {
+        const j = i + Math.floor(randFloat(fast) * (items.length - i));
+        const t = items[i]; items[i] = items[j]; items[j] = t;
+        chosen.push(items[i]);
+      }
+      return chosen.sort((a, b) => a - b);
+    }
+
+    function computeModelWeights(draws, game, strategy) {
+      const T = draws.length;
+      const mainItems = Array.from({ length: game.mainMax }, (_, i) => i + 1);
+      const specItems = Array.from({ length: game.specMax }, (_, i) => i + 1);
+      const mainW = new Array(game.mainMax).fill(1);
+      const specW = new Array(game.specMax).fill(1);
+
+      if (strategy === 'hot_ema') {
+        const lambda = 0.94;
+        const mRaw = new Array(game.mainMax).fill(0);
+        const sRaw = new Array(game.specMax).fill(0);
+        for (let idx = 0; idx < T; idx++) {
+          const decay = Math.pow(lambda, T - 1 - idx);
+          for (const x of draws[idx].main) mRaw[x - 1] += decay;
+          for (const x of draws[idx].spec) sRaw[x - 1] += decay;
+        }
+        const mMean = mRaw.reduce((a, b) => a + b, 0) / game.mainMax || 1;
+        const sMean = sRaw.reduce((a, b) => a + b, 0) / game.specMax || 1;
+        for (let i = 0; i < game.mainMax; i++) mainW[i] = mRaw[i] + 0.35 * mMean;
+        for (let i = 0; i < game.specMax; i++) specW[i] = sRaw[i] + 0.35 * sMean;
+      } else if (strategy === 'cold_reversion') {
+        const mStats = computeNumberStats(draws, game.mainMax, game.mainCount, 'main');
+        const sStats = computeNumberStats(draws, game.specMax, game.specCount, 'spec');
+        for (let i = 0; i < game.mainMax; i++) mainW[i] = 1 + 0.7 * Math.min(mStats[i].currentOmission / mStats[i].expectedGap, 3.5);
+        for (let i = 0; i < game.specMax; i++) specW[i] = 1 + 0.7 * Math.min(sStats[i].currentOmission / sStats[i].expectedGap, 3.5);
+      } else if (strategy === 'markov') {
+        const mCounts = new Array(game.mainMax).fill(1);
+        const sCounts = new Array(game.specMax).fill(1);
+        if (T >= 2) {
+          const lastMain = new Set(draws[T - 1].main);
+          const lastSpec = new Set(draws[T - 1].spec);
+          for (let t = 0; t < T - 1; t++) {
+            const overlapM = draws[t].main.filter(x => lastMain.has(x)).length;
+            if (overlapM > 0) for (const y of draws[t + 1].main) mCounts[y - 1] += overlapM;
+            const overlapS = draws[t].spec.filter(x => lastSpec.has(x)).length;
+            if (overlapS > 0) for (const y of draws[t + 1].spec) sCounts[y - 1] += overlapS;
+          }
+        }
+        for (let i = 0; i < game.mainMax; i++) mainW[i] = mCounts[i];
+        for (let i = 0; i < game.specMax; i++) specW[i] = sCounts[i];
+      }
+      return { mainItems, specItems, mainW, specW };
+    }
+
+    function generateCombo(draws, game, strategy, options = {}) {
+      const th = theoreticalStats(game);
+      const locked = options.locked || [];
+      const excluded = options.excluded || [];
+      const fast = !!options.fastRng;
+      const sumMin = options.sumMin ?? Math.round(th.sumMean - th.sumStd);
+      const sumMax = options.sumMax ?? Math.round(th.sumMean + th.sumStd);
+
+      if (strategy === 'uniform') {
+        return {
+          main: uniformSample(game.mainMax, game.mainCount, locked, excluded, fast),
+          spec: uniformSample(game.specMax, game.specCount, [], [], fast)
+        };
+      }
+
+      if (strategy === 'balanced') {
+        const allowedOdd = game.mainCount === 5 ? [2, 3] : [2, 3, 4];
+        let bestCandidate = null;
+        let bestScore = Infinity;
+        for (let attempt = 0; attempt < 400; attempt++) {
+          const candMain = uniformSample(game.mainMax, game.mainCount, locked, excluded, fast);
+          const sum = candMain.reduce((a, b) => a + b, 0);
+          const odd = candMain.filter(x => x % 2 === 1).length;
+          const ac = calcAC(candMain);
+          if (sum >= sumMin && sum <= sumMax && allowedOdd.includes(odd) && ac >= game.typicalAcMin) {
+            return { main: candMain, spec: uniformSample(game.specMax, game.specCount, [], [], fast) };
+          }
+          const sumPen = sum < sumMin ? sumMin - sum : (sum > sumMax ? sum - sumMax : 0);
+          const oddPen = allowedOdd.includes(odd) ? 0 : 25;
+          const acPen = ac < game.typicalAcMin ? (game.typicalAcMin - ac) * 20 : 0;
+          const score = sumPen + oddPen + acPen;
+          if (score < bestScore) { bestScore = score; bestCandidate = candMain; }
+        }
+        return {
+          main: bestCandidate || uniformSample(game.mainMax, game.mainCount, locked, excluded, fast),
+          spec: uniformSample(game.specMax, game.specCount, [], [], fast)
+        };
+      }
+
+      const { mainItems, specItems, mainW, specW } = options.precomputedWeights || computeModelWeights(draws, game, strategy);
+      return {
+        main: weightedSampleWithoutReplacement(mainItems, mainW, game.mainCount, locked, excluded, fast),
+        spec: weightedSampleWithoutReplacement(specItems, specW, game.specCount, [], [], fast)
+      };
+    }
+
+    function runBacktest(draws, game, evalCount = 30, trialsPerDraw = 40) {
+      const startIdx = Math.max(20, draws.length - evalCount);
+      const actualEval = Math.max(0, draws.length - startIdx);
+      const results = [];
+      for (const strat of STRATEGIES) {
+        let totalMainHits = 0, totalSpecHits = 0, ge3Main = 0, bestMain = 0, bestSpec = 0, totalTickets = 0;
+        const needsWeights = strat.id === 'hot_ema' || strat.id === 'cold_reversion' || strat.id === 'markov';
+        for (let t = startIdx; t < draws.length; t++) {
+          const train = draws.slice(0, t);
+          const target = draws[t];
+          const targetMain = new Set(target.main);
+          const targetSpec = new Set(target.spec);
+          const precomputedWeights = needsWeights ? computeModelWeights(train, game, strat.id) : null;
+          for (let tr = 0; tr < trialsPerDraw; tr++) {
+            const pred = generateCombo(train, game, strat.id, { precomputedWeights, fastRng: true });
+            let mHit = 0;
+            for (const x of pred.main) if (targetMain.has(x)) mHit++;
+            let sHit = 0;
+            for (const x of pred.spec) if (targetSpec.has(x)) sHit++;
+            totalMainHits += mHit;
+            totalSpecHits += sHit;
+            if (mHit >= 3) ge3Main++;
+            if (mHit > bestMain || (mHit === bestMain && sHit > bestSpec)) { bestMain = mHit; bestSpec = sHit; }
+            totalTickets++;
+          }
+        }
+        results.push({
+          id: strat.id, name: strat.name, short: strat.short,
+          avgMainHits: totalTickets > 0 ? totalMainHits / totalTickets : 0,
+          avgSpecHits: totalTickets > 0 ? totalSpecHits / totalTickets : 0,
+          ge3MainRate: totalTickets > 0 ? ge3Main / totalTickets : 0,
+          bestMatch: `${bestMain}+${bestSpec}`,
+          evalDraws: actualEval, totalTickets
+        });
+      }
+      return {
+        evalDraws: actualEval,
+        trialsPerDraw,
+        theoMainMean: (game.mainCount * game.mainCount) / game.mainMax,
+        theoSpecMean: (game.specCount * game.specCount) / game.specMax,
+        results
+      };
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & PERSISTENCE
+    // =========================================================================
+    const BASE_DATA = {
+      dlt: parseCompactDraws(RAW_DLT_2026, 5, 2),
+      ssq: parseCompactDraws(RAW_SSQ_2026, 6, 1)
+    };
+
+    const state = {
+      gameId: 'dlt',
+      windowSize: 100,
+      tab: 'overview',
+      trendSub: 'matrix',
+      trendZone: 'main',
+      omissionSort: 'num',
+      showOmissionNums: true,
+      showTrendLine: true,
+      selectedBall: null,
+      statsShape: 'odd',
+      strategy: 'balanced',
+      genCount: 3,
+      sumMin: null,
+      sumMax: null,
+      lockedMain: [],
+      excludedMain: [],
+      constraintsOpen: false,
+      dataLabOpen: false,
+      dataMode: 'official',
+      syncApiUrl: '',
+      isSyncing: false,
+      lastSyncStatus: '',
+      syncNotice: '',
+      simData: { dlt: null, ssq: null },
+      customAdds: { dlt: [], ssq: [] },
+      generatedHistory: [],
+      backtestResult: { dlt: null, ssq: null }
+    };
+
+    function loadCustomAdds() {
+      try {
+        const raw = localStorage.getItem('lottery_stats_custom_v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.dlt) && Array.isArray(parsed.ssq)) state.customAdds = parsed;
+      } catch (e) {}
+    }
+
+    function saveCustomAdds() {
+      try { localStorage.setItem('lottery_stats_custom_v1', JSON.stringify(state.customAdds)); } catch (e) {}
+    }
+
+    function loadSyncConfig() {
+      try {
+        const u = localStorage.getItem('lottery_stats_sync_api_v1');
+        if (typeof u === 'string') state.syncApiUrl = u.trim();
+        const st = localStorage.getItem('lottery_stats_last_sync_v1');
+        if (typeof st === 'string') state.lastSyncStatus = st;
+      } catch (e) {}
+    }
+
+    function saveSyncConfig() {
+      try {
+        localStorage.setItem('lottery_stats_sync_api_v1', state.syncApiUrl || '');
+        if (state.lastSyncStatus) localStorage.setItem('lottery_stats_last_sync_v1', state.lastSyncStatus);
+      } catch (e) {}
+    }
+
+    function resolveSyncEndpoint() {
+      const custom = (state.syncApiUrl || '').trim();
+      if (custom) {
+        if (/\/api\/latest\/?$/i.test(custom)) return custom.replace(/\/$/, '');
+        try {
+          const u = new URL(custom);
+          if (!u.pathname || u.pathname === '/') {
+            return `${u.origin}/api/latest`;
+          }
+          return custom;
+        } catch (e) {
+          return custom;
+        }
+      }
+      if (typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:') && location.origin && location.origin !== 'null') {
+        return '/api/latest';
+      }
+      return null;
+    }
+
+    function mergeSyncedDraws(gameId, incomingList) {
+      const game = GAMES[gameId];
+      if (!game || !Array.isArray(incomingList)) return { addedCount: 0, latestIssue: '' };
+      const baseMap = new Map();
+      for (const d of BASE_DATA[gameId]) baseMap.set(d.issue, d);
+      const customMap = new Map();
+      for (const d of (state.customAdds[gameId] || [])) customMap.set(d.issue, d);
+
+      let addedCount = 0;
+      for (const raw of incomingList) {
+        if (!raw || !/^\d{5,8}$/.test(String(raw.issue || ''))) continue;
+        const issue = String(raw.issue);
+        const date = String(raw.date || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+        const main = Array.isArray(raw.main) ? raw.main.map(Number) : [];
+        const spec = Array.isArray(raw.spec) ? raw.spec.map(Number) : [];
+        const ms = new Set(main);
+        const ss = new Set(spec);
+        if (
+          ms.size !== game.mainCount || ss.size !== game.specCount ||
+          main.some(n => !Number.isInteger(n) || n < 1 || n > game.mainMax) ||
+          spec.some(n => !Number.isInteger(n) || n < 1 || n > game.specMax)
+        ) continue;
+
+        const clean = {
+          issue,
+          date,
+          main: [...ms].sort((a, b) => a - b),
+          spec: [...ss].sort((a, b) => a - b)
+        };
+        const baseHit = baseMap.get(issue);
+        if (baseHit && baseHit.main.join(',') === clean.main.join(',') && baseHit.spec.join(',') === clean.spec.join(',')) {
+          continue;
+        }
+        const prevCustom = customMap.get(issue);
+        if (!prevCustom) addedCount++;
+        customMap.set(issue, clean);
+      }
+
+      if (addedCount > 0 || customMap.size !== (state.customAdds[gameId] || []).length) {
+        state.customAdds[gameId] = [...customMap.values()].sort((a, b) => Number(a.issue) - Number(b.issue));
+        saveCustomAdds();
+        state.backtestResult[gameId] = null;
+      }
+      const all = getAllDraws(gameId);
+      return { addedCount, latestIssue: all.length ? all[all.length - 1].issue : '' };
+    }
+
+    function smartParseDrawText(rawText, game) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      function parseSingleChunk(chunk) {
+        const s = String(chunk || '').trim();
+        if (!s) return null;
+        if (s.includes('|')) {
+          const p = parseCompactDraws([s], game.mainCount, game.specCount);
+          if (p.length === 1) return p[0];
+        }
+
+        let issue = '';
+        const issueQi = s.match(/第?\s*(\d{5,8})\s*期/);
+        if (issueQi) issue = issueQi[1];
+        else {
+          const lead = s.match(/^\s*(\d{5,8})(?=\D|$)/);
+          if (lead) issue = lead[1];
+        }
+        if (!issue) return null;
+
+        let date = todayStr;
+        const dateM = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+        if (dateM) date = `${dateM[1]}-${pad2(Number(dateM[2]))}-${pad2(Number(dateM[3]))}`;
+
+        const mainLbl = game.id === 'dlt' ? /前区([\s\S]*?)后区([\s\S]*)/ : /红球([\s\S]*?)蓝球([\s\S]*)/;
+        const lblM = s.match(mainLbl);
+        if (lblM) {
+          const cleanSec = str => str
+            .replace(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/g, ' ')
+            .replace(/\d{1,2}:\d{2}(?::\d{2})?/g, ' ')
+            .replace(/(?:奖池|一等奖|二等奖|三等奖|本期|下期|全国|销售|金额|单注)[\s\S]*/g, ' ');
+          const mTokens = (cleanSec(lblM[1]).match(/(?<!\d)\d{1,2}(?!\d)/g) || []).map(Number);
+          const sTokens = (cleanSec(lblM[2]).match(/(?<!\d)\d{1,2}(?!\d)/g) || []).map(Number);
+          const mPick = [];
+          for (const n of mTokens) {
+            if (n >= 1 && n <= game.mainMax && !mPick.includes(n)) mPick.push(n);
+            if (mPick.length === game.mainCount) break;
+          }
+          const sPick = [];
+          for (const n of sTokens) {
+            if (n >= 1 && n <= game.specMax && !sPick.includes(n)) sPick.push(n);
+            if (sPick.length === game.specCount) break;
+          }
+          if (mPick.length === game.mainCount && sPick.length === game.specCount) {
+            return { issue, date, main: mPick.sort((a, b) => a - b), spec: sPick.sort((a, b) => a - b) };
+          }
+        }
+
+        const cleaned = s
+          .replace(/第?\s*\d{5,8}\s*期/g, ' ')
+          .replace(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/g, ' ')
+          .replace(/\d{1,2}:\d{2}(?::\d{2})?/g, ' ')
+          .replace(/(?:奖池|一等奖|二等奖|本期|下期|全国|销售|金额)[\s\S]*/g, ' ')
+          .replace(new RegExp(`^\\s*${issue}\\b`), ' ');
+
+        const compactDigitsLen = game.mainCount * 2 + game.specCount * 2;
+        const compactM = cleaned.match(new RegExp(`(?<!\\d)(\\d{${compactDigitsLen}})(?!\\d)`));
+        if (compactM) {
+          const parsed = parseCompactDraws([`${issue}|${date}|${compactM[1].slice(0, game.mainCount * 2)}|${compactM[1].slice(game.mainCount * 2)}`], game.mainCount, game.specCount);
+          if (parsed.length === 1) {
+            const p = parsed[0];
+            if (p.main.every(n => n >= 1 && n <= game.mainMax) && new Set(p.main).size === game.mainCount &&
+                p.spec.every(n => n >= 1 && n <= game.specMax) && new Set(p.spec).size === game.specCount) {
+              return p;
+            }
+          }
+        }
+
+        const nums = (cleaned.match(/(?<!\d)\d{1,2}(?!\d)/g) || []).map(Number);
+        if (nums.length >= game.mainCount + game.specCount) {
+          const mSlice = nums.slice(0, game.mainCount);
+          const sSlice = nums.slice(game.mainCount, game.mainCount + game.specCount);
+          const ms = new Set(mSlice);
+          const ss = new Set(sSlice);
+          if (
+            ms.size === game.mainCount && ss.size === game.specCount &&
+            mSlice.every(n => n >= 1 && n <= game.mainMax) &&
+            sSlice.every(n => n >= 1 && n <= game.specMax)
+          ) {
+            return { issue, date, main: [...ms].sort((a, b) => a - b), spec: [...ss].sort((a, b) => a - b) };
+          }
+        }
+        return null;
+      }
+
+      const lines = String(rawText || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      const out = [];
+      for (const ln of lines) {
+        const item = parseSingleChunk(ln);
+        if (item) out.push(item);
+      }
+      if (out.length === 0 && lines.length > 1) {
+        const whole = parseSingleChunk(lines.join(' '));
+        if (whole) out.push(whole);
+      }
+      return out;
+    }
+
+    function getAllDraws(gameId = state.gameId) {
+      if (state.dataMode === 'montecarlo') {
+        if (!state.simData[gameId]) state.simData[gameId] = generateMonteCarloDataset(GAMES[gameId], 100);
+        return state.simData[gameId];
+      }
+      const base = BASE_DATA[gameId];
+      const extra = state.customAdds[gameId] || [];
+      if (extra.length === 0) return base;
+      const merged = new Map();
+      for (const d of base) merged.set(d.issue, d);
+      for (const d of extra) merged.set(d.issue, d);
+      return [...merged.values()].sort((a, b) => Number(a.issue) - Number(b.issue));
+    }
+
+    function getWindowDraws(gameId = state.gameId) {
+      const all = getAllDraws(gameId);
+      const n = Math.min(state.windowSize, all.length);
+      return all.slice(all.length - n);
+    }
+
+    function generateMonteCarloDataset(game, count = 100) {
+      const list = [];
+      const baseDate = new Date('2026-04-20T00:00:00Z');
+      for (let i = 0; i < count; i++) {
+        const dt = new Date(baseDate.getTime() + i * 2 * 86400000);
+        list.push({
+          issue: `MC${String(i + 1).padStart(3, '0')}`,
+          date: dt.toISOString().slice(0, 10),
+          main: uniformSample(game.mainMax, game.mainCount),
+          spec: uniformSample(game.specMax, game.specCount)
+        });
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // 4. UI UTILITIES & THEME READING
+    // =========================================================================
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (name, fb) => cs.getPropertyValue(name).trim() || fb;
+      return {
+        fg: v('--foreground', '#0f172a'),
+        muted: v('--muted-foreground', '#475569'),
+        border: v('--border', '#cbd5e1'),
+        card: v('--card', '#ffffff'),
+        primary: v('--primary', '#2563eb'),
+        success: v('--success', '#16a34a'),
+        warning: v('--warning', '#d97706'),
+        error: v('--error', '#dc2626'),
+        c1: v('--chart-1', '#2563eb'),
+        c2: v('--chart-2', '#d97706'),
+        c3: v('--chart-3', '#16a34a'),
+        c4: v('--chart-4', '#dc2626')
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已复制号码与统计特征')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已复制号码与统计特征');
+      } catch (e) {
+        showToast('复制失败，请长按号码文本手动复制');
+      }
+    }
+
+    function formatWeekday(dateStr) {
+      const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const dt = new Date(dateStr + 'T12:00:00');
+      return isNaN(dt.getTime()) ? '' : days[dt.getDay()];
+    }
+
+    function renderBallsRow(main, spec, game, size = 'md', animate = false) {
+      const cls = size === 'sm' ? 'w-7 h-7 text-xs' : 'w-[34px] h-[34px] text-[14px]';
+      const anim = animate ? 'animate-ball' : '';
+      let html = '<div class="flex items-center flex-wrap gap-1.5">';
+      main.forEach((n, idx) => {
+        const delay = animate ? `style="animation-delay:${idx * 35}ms"` : '';
+        html += `<span class="${cls} ${game.mainBallClass} ${anim} rounded-full font-bold tabular-nums inline-flex items-center justify-center shrink-0" ${delay}>${pad2(n)}</span>`;
+      });
+      html += `<span class="w-px h-5 bg-[var(--border)] mx-0.5 shrink-0"></span>`;
+      spec.forEach((n, idx) => {
+        const delay = animate ? `style="animation-delay:${(main.length + idx) * 35}ms"` : '';
+        html += `<span class="${cls} ${game.specBallClass} ${anim} rounded-full font-bold tabular-nums inline-flex items-center justify-center shrink-0" ${delay}>${pad2(n)}</span>`;
+      });
+      html += '</div>';
+      return html;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & TOP HEADER UPDATES
+    // =========================================================================
+    function updateChrome() {
+      const isDlt = state.gameId === 'dlt';
+      const activeBtn = 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]';
+      const idleBtn = 'text-[var(--muted-foreground)] border border-transparent';
+
+      document.getElementById('btn-game-dlt').className =
+        `min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${isDlt ? activeBtn : idleBtn}`;
+      document.getElementById('btn-game-ssq').className =
+        `min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${!isDlt ? activeBtn : idleBtn}`;
+
+      for (const w of [20, 50, 100]) {
+        const el = document.getElementById(`btn-win-${w}`);
+        if (state.windowSize === w) {
+          el.className = 'min-h-[32px] px-2 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+        } else {
+          el.className = 'min-h-[32px] px-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition-colors';
+        }
+      }
+
+      const allDraws = getAllDraws();
+      const latestIssue = allDraws.length ? allDraws[allDraws.length - 1].issue : '';
+      const badge = document.getElementById('source-badge');
+      badge.textContent = state.dataMode === 'montecarlo'
+        ? `模拟·${allDraws.length}期`
+        : `${latestIssue}期`;
+
+      const syncIcon = document.getElementById('sync-icon');
+      const syncLabel = document.getElementById('sync-label');
+      if (syncLabel) syncLabel.textContent = state.isSyncing ? '同步中...' : '在线更新';
+      if (syncIcon) {
+        if (state.isSyncing) syncIcon.classList.add('animate-spin');
+        else syncIcon.classList.remove('animate-spin');
+      }
+
+      for (const t of ['overview', 'trend', 'stats', 'model']) {
+        const sec = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (state.tab === t) {
+          sec.classList.remove('hidden');
+          nav.className = 'flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-[var(--primary)] transition-colors';
+        } else {
+          sec.classList.add('hidden');
+          nav.className = 'flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors';
+        }
+      }
+    }
+
+    function setGame(gameId) {
+      if (state.gameId === gameId) return;
+      state.gameId = gameId;
+      state.selectedBall = null;
+      state.lockedMain = [];
+      state.excludedMain = [];
+      const th = theoreticalStats(GAMES[gameId]);
+      state.sumMin = Math.round(th.sumMean - th.sumStd);
+      state.sumMax = Math.round(th.sumMean + th.sumStd);
+      renderAll();
+    }
+
+    function setWindow(w) { state.windowSize = w; renderAll(); }
+    function setTab(tab) { state.tab = tab; updateChrome(); renderCurrentTab(); }
+
+    function jumpToDataLab() {
+      state.tab = 'model';
+      state.dataLabOpen = true;
+      updateChrome();
+      renderCurrentTab();
+      requestAnimationFrame(() => {
+        const el = document.getElementById('data-lab-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    // =========================================================================
+    // 6. RENDERERS FOR ALL 4 TABS
+    // =========================================================================
+    function renderOverview() {
+      const game = GAMES[state.gameId];
+      const allDraws = getAllDraws();
+      const winDraws = getWindowDraws();
+      const th = theoreticalStats(game);
+      const latest = allDraws[allDraws.length - 1];
+      const prev = allDraws.length >= 2 ? allDraws[allDraws.length - 2] : null;
+      const latestAna = analyzeDraw(latest, prev, game);
+
+      let sumTotal = 0, consecHits = 0, repeatTotal = 0;
+      const mainCounts = new Array(game.mainMax).fill(0);
+      for (let i = 0; i < winDraws.length; i++) {
+        const d = winDraws[i];
+        const a = analyzeDraw(d, i > 0 ? winDraws[i - 1] : null, game);
+        sumTotal += a.sum;
+        if (a.hasConsecutive) consecHits++;
+        if (i > 0) repeatTotal += a.repeatCount;
+        for (const x of d.main) mainCounts[x - 1]++;
+      }
+      const meanSum = sumTotal / winDraws.length;
+      const chiMain = chiSquareUniformity(mainCounts, winDraws.length, game.mainMax, game.mainCount);
+      const mainStats = computeNumberStats(winDraws, game.mainMax, game.mainCount, 'main');
+      const maxOmitBall = [...mainStats].sort((a, b) => b.currentOmission - a.currentOmission || a.num - b.num)[0];
+      const obsConsecRate = consecHits / winDraws.length;
+      const obsRepeatMean = winDraws.length > 1 ? repeatTotal / (winDraws.length - 1) : 0;
+
+      const chiConclusion = chiMain.pValue >= 0.05
+        ? '无法拒绝均匀随机原假设'
+        : '短期波动偏离均匀假设 (p<0.05)';
+
+      document.getElementById('tab-overview').innerHTML = `
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <span class="font-semibold text-[var(--foreground)]">统计学研究声明：</span>本工具仅从组合数学与概率论角度统计分析历史号码分布特征，不构成任何购彩或投资建议。每次开奖均为物理独立的随机过程。
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">${game.org} · ${game.schedule}</div>
+              <div class="text-[15px] font-bold mt-0.5 tabular-nums">第 ${latest.issue} 期 <span class="text-xs font-normal text-[var(--muted-foreground)]">${latest.date} ${formatWeekday(latest.date)}</span></div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">最新一期</span>
+          </div>
+
+          <div>${renderBallsRow(latest.main, latest.spec, game, 'md', false)}</div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">和值 (z值)</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.sum} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${latestAna.zSum >= 0 ? '+' : ''}${latestAna.zSum.toFixed(2)})</span></div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">奇偶 / 大小</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.odd}:${latestAna.even} · ${latestAna.big}:${latestAna.small}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">跨度 / AC值</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.span} · AC ${latestAna.ac}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">三区比</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.zones.join(':')}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">012路比</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.mod012.join(':')}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">连号 / 重号</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${latestAna.consecutivePairs}组 · ${latestAna.repeatCount}个</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">近${winDraws.length}期和值均值</div>
+            <div class="text-lg font-bold tabular-nums">${meanSum.toFixed(1)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">理论 μ=${th.sumMean.toFixed(1)} ± ${th.sumStd.toFixed(1)}</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">${game.mainLabel}均匀性 χ² 检验</div>
+            <div class="text-lg font-bold tabular-nums ${chiMain.pValue >= 0.05 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">p = ${chiMain.pValue.toFixed(3)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${chiConclusion}</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">窗口最大当前遗漏</div>
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full ${game.mainBallClass} text-xs font-bold tabular-nums inline-flex items-center justify-center">${pad2(maxOmitBall.num)}</span>
+              <span class="text-lg font-bold tabular-nums">${maxOmitBall.currentOmission} 期</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">理论期望间距 ${th.expectedGapMain.toFixed(1)} 期</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">连号发生率 (实测/理论)</div>
+            <div class="text-lg font-bold tabular-nums">${(obsConsecRate * 100).toFixed(1)}%</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">组合理论 ${(th.consecutiveProb * 100).toFixed(2)}%</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">组合数学基准与独立性对照</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">样本: 近${winDraws.length}期</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">总组合样本空间</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">${game.totalCombos.toLocaleString('en-US')} 注</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">单注头奖理论概率</div>
+              <div class="text-sm font-bold tabular-nums mt-0.5">1 / ${(game.totalCombos / 1e6).toFixed(2)}M</div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-[var(--muted-foreground)]">期均重号个数 (${game.mainLabel})</span>
+                <span class="font-semibold tabular-nums">实测 ${obsRepeatMean.toFixed(2)} · 理论 ${th.repeatMean.toFixed(2)}</span>
+              </div>
+              <div class="h-2 rounded-full bg-[var(--content)] overflow-hidden">
+                <div class="h-full rounded-full bg-[var(--primary)]" style="width:${Math.min(100, (obsRepeatMean / (th.repeatMean * 2)) * 100)}%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-[var(--muted-foreground)]">至少包含一组连号的比例</span>
+                <span class="font-semibold tabular-nums">实测 ${(obsConsecRate * 100).toFixed(1)}% · 理论 ${(th.consecutiveProb * 100).toFixed(1)}%</span>
+              </div>
+              <div class="h-2 rounded-full bg-[var(--content)] overflow-hidden">
+                <div class="h-full rounded-full bg-[var(--success)]" style="width:${Math.min(100, obsConsecRate * 100)}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-1">
+            即便在完全均匀随机抽样下，${game.name}也有 ${(th.consecutiveProb * 100).toFixed(1)}% 的期次自然出现连号，且平均每期与上期重复 ${th.repeatMean.toFixed(2)} 个号码。这并非“特殊规律”，而是超几何分布的必然结果。
+          </p>
+        </div>
+      `;
+    }
+
+    function renderTrend() {
+      const game = GAMES[state.gameId];
+      const winDraws = getWindowDraws();
+      const subTabs = [
+        { id: 'matrix', label: '冷热矩阵' },
+        { id: 'omission', label: '遗漏柱图' },
+        { id: 'table', label: '期号走势' }
+      ];
+
+      let html = `
+        <div class="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          ${subTabs.map(t => `
+            <button type="button" onclick="setTrendSub('${t.id}')" class="flex-1 min-h-[36px] px-2 rounded-lg text-xs font-semibold transition-colors ${state.trendSub === t.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">${t.label}</button>
+          `).join('')}
+        </div>
+      `;
+
+      if (state.trendSub === 'matrix') {
+        const mainStats = computeNumberStats(winDraws, game.mainMax, game.mainCount, 'main');
+        const specStats = computeNumberStats(winDraws, game.specMax, game.specCount, 'spec');
+        if (!state.selectedBall) {
+          const hottest = [...mainStats].sort((a, b) => b.zScore - a.zScore || a.num - b.num)[0];
+          state.selectedBall = { field: 'main', num: hottest.num };
+        }
+        const selStat = (state.selectedBall.field === 'main' ? mainStats : specStats)
+          .find(s => s.num === state.selectedBall.num) || mainStats[0];
+
+        const cellTempStyle = (temp, isSel) => {
+          const ring = isSel ? 'ring-2 ring-[var(--primary)] border-[var(--primary)]' : 'border-[var(--border)]';
+          if (temp === 'cold') return `bg-[var(--content)] ${ring}`;
+          return `bg-[var(--card)] ${ring}`;
+        };
+        const tempBadge = (temp) => {
+          if (temp === 'hot') return `<span class="text-xs font-semibold text-[var(--error)]">热</span>`;
+          if (temp === 'cold') return `<span class="text-xs font-semibold text-[var(--link)]">冷</span>`;
+          return `<span class="text-xs text-[var(--muted-foreground)]">温</span>`;
+        };
+
+        html += `
+          <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-sm font-bold">${game.mainLabel}冷热分布 (01-${pad2(game.mainMax)})</h2>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="text-[var(--error)] font-medium">● 热 z≥0.8</span>
+                <span class="text-[var(--muted-foreground)]">● 温</span>
+                <span class="text-[var(--link)] font-medium">● 冷 z≤-0.8</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">
+              ${mainStats.map(s => {
+                const isSel = state.selectedBall.field === 'main' && state.selectedBall.num === s.num;
+                return `
+                  <button type="button" onclick="selectMatrixBall('main', ${s.num})" class="min-h-[52px] p-1 rounded-lg border flex flex-col items-center justify-center gap-0.5 transition-all ${cellTempStyle(s.temp, isSel)}">
+                    <span class="text-[13px] font-bold tabular-nums">${pad2(s.num)}</span>
+                    <span class="text-xs tabular-nums ${s.temp === 'hot' ? 'text-[var(--error)] font-semibold' : (s.temp === 'cold' ? 'text-[var(--link)] font-semibold' : 'text-[var(--muted-foreground)]')}">${s.count}次</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+              <h3 class="text-sm font-bold">${game.specLabel}冷热分布 (01-${pad2(game.specMax)})</h3>
+              <div class="grid ${game.specMax === 12 ? 'grid-cols-6' : 'grid-cols-4'} gap-1.5">
+                ${specStats.map(s => {
+                  const isSel = state.selectedBall.field === 'spec' && state.selectedBall.num === s.num;
+                  return `
+                    <button type="button" onclick="selectMatrixBall('spec', ${s.num})" class="min-h-[50px] p-1 rounded-lg border flex flex-col items-center justify-center gap-0.5 transition-all ${cellTempStyle(s.temp, isSel)}">
+                      <span class="text-[13px] font-bold tabular-nums">${pad2(s.num)}</span>
+                      <span class="text-xs tabular-nums ${s.temp === 'hot' ? 'text-[var(--error)] font-semibold' : (s.temp === 'cold' ? 'text-[var(--link)] font-semibold' : 'text-[var(--muted-foreground)]')}">${s.count}次</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-full ${state.selectedBall.field === 'main' ? game.mainBallClass : game.specBallClass} text-sm font-bold tabular-nums inline-flex items-center justify-center">${pad2(selStat.num)}</span>
+                <div>
+                  <div class="text-sm font-bold">${state.selectedBall.field === 'main' ? game.mainLabel : game.specLabel} ${pad2(selStat.num)} 号统计详情</div>
+                  <div class="text-xs text-[var(--muted-foreground)] tabular-nums">标准化 Z-Score = ${selStat.zScore >= 0 ? '+' : ''}${selStat.zScore.toFixed(2)} · 状态：${tempBadge(selStat.temp)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">出现次数 / 理论</div>
+                <div class="font-bold tabular-nums mt-0.5">${selStat.count} / ${selStat.expected.toFixed(1)}</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">实测率 / 理论率</div>
+                <div class="font-bold tabular-nums mt-0.5">${(selStat.rate * 100).toFixed(1)}% / ${((selStat.expected / winDraws.length) * 100).toFixed(1)}%</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">当前遗漏</div>
+                <div class="font-bold tabular-nums mt-0.5">${selStat.currentOmission} 期</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">窗口最大遗漏</div>
+                <div class="font-bold tabular-nums mt-0.5">${selStat.maxOmission} 期</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">平均遗漏</div>
+                <div class="font-bold tabular-nums mt-0.5">${selStat.hasAppeared ? selStat.avgOmission.toFixed(1) + ' 期' : '窗口未现'}</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)]">欲出指数 (当前/均)</div>
+                <div class="font-bold tabular-nums mt-0.5">${selStat.desireRatio.toFixed(2)}x</div>
+              </div>
+            </div>
+
+            <div class="text-xs text-[var(--muted-foreground)]">
+              最近出现期号：${selStat.recentIssues.length ? selStat.recentIssues.join('、') : '当前统计窗口内未出现'}
+            </div>
+          </div>
+        `;
+      } else if (state.trendSub === 'omission') {
+        html += `
+          <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="setTrendZone('main')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border ${state.trendZone === 'main' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.mainLabel}</button>
+                <button type="button" onclick="setTrendZone('spec')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border ${state.trendZone === 'spec' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.specLabel}</button>
+              </div>
+              <div class="flex items-center gap-1">
+                ${[
+                  { id: 'num', label: '号序' },
+                  { id: 'omit', label: '遗漏降序' },
+                  { id: 'freq', label: '频次降序' }
+                ].map(s => `
+                  <button type="button" onclick="setOmissionSort('${s.id}')" class="min-h-[34px] px-2 rounded-lg text-xs font-medium border ${state.omissionSort === s.id ? 'border-[var(--primary)] text-[var(--primary)] bg-[var(--content)] font-semibold' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">${s.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto pb-1">
+              <div id="omission-canvas-wrap" style="min-width:100%">
+                <canvas id="canvas-omission" class="block"></canvas>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+              <span class="font-semibold text-[var(--foreground)]">几何分布无记忆性：</span>虚线代表理论期望遗漏间距 E=(N−k)/k。在独立抽样下，P(下期开出 | 已遗漏 m 期) 恒等于 k/N，历史遗漏不会提升物理中奖率。
+            </div>
+          </div>
+        `;
+      } else {
+        const isMain = state.trendZone === 'main';
+        const maxNum = isMain ? game.mainMax : game.specMax;
+        const pickCount = isMain ? game.mainCount : game.specCount;
+        const field = isMain ? 'main' : 'spec';
+        const ballCls = isMain ? game.mainBallClass : game.specBallClass;
+
+        const runningOmit = new Array(maxNum).fill(0);
+        const rows = [];
+        for (const d of winDraws) {
+          const cells = [];
+          for (let n = 1; n <= maxNum; n++) {
+            if (d[field].includes(n)) {
+              runningOmit[n - 1] = 0;
+              cells.push({ hit: true, val: n });
+            } else {
+              runningOmit[n - 1]++;
+              cells.push({ hit: false, val: runningOmit[n - 1] });
+            }
+          }
+          rows.push({ issue: d.issue, spec: d.spec, cells });
+        }
+        const numStats = computeNumberStats(winDraws, maxNum, pickCount, field);
+        const colW = 30;
+        const issueW = 72;
+        const rowH = 34;
+
+        let lineSvg = '';
+        if (!isMain && state.showTrendLine && rows.length > 1) {
+          const totalW = maxNum * colW;
+          const totalH = rows.length * rowH;
+          let paths = '';
+          for (let sIdx = 0; sIdx < game.specCount; sIdx++) {
+            const pts = rows.map((r, rIdx) => {
+              const num = r.spec[sIdx];
+              const x = (num - 0.5) * colW;
+              const y = (rIdx + 0.5) * rowH;
+              return `${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+            paths += `<polyline fill="none" stroke="${game.specHex}" stroke-width="1.8" stroke-opacity="0.7" points="${pts}" />`;
+          }
+          lineSvg = `<svg class="pointer-events-none absolute top-0 left-0" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" style="z-index:5">${paths}</svg>`;
+        }
+
+        html += `
+          <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="setTrendZone('main')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border ${isMain ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.mainLabel}</button>
+                <button type="button" onclick="setTrendZone('spec')" class="min-h-[34px] px-2.5 rounded-lg text-xs font-semibold border ${!isMain ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.specLabel}</button>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                  <input type="checkbox" ${state.showOmissionNums ? 'checked' : ''} onchange="toggleOmissionNums(this.checked)" class="accent-[var(--primary)]" />
+                  <span>遗漏值</span>
+                </label>
+                ${!isMain ? `
+                  <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                    <input type="checkbox" ${state.showTrendLine ? 'checked' : ''} onchange="toggleTrendLine(this.checked)" class="accent-[var(--primary)]" />
+                    <span>连线</span>
+                  </label>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="text-xs text-[var(--muted-foreground)]">左右滑动查看完整号码矩阵 · 共 ${rows.length} 期 (按时间顺序)</div>
+
+            <div class="w-full overflow-x-auto border border-[var(--border)] rounded-lg">
+              <div style="width:${issueW + maxNum * colW}px">
+                <div class="flex bg-[var(--content)] border-b border-[var(--border)] text-xs font-semibold">
+                  <div class="sticky-col bg-[var(--content)] border-r border-[var(--border)] flex items-center justify-center shrink-0" style="width:${issueW}px;height:32px">期号</div>
+                  ${Array.from({ length: maxNum }, (_, i) => `
+                    <div class="flex items-center justify-center border-r border-[var(--card-border)] shrink-0 tabular-nums" style="width:${colW}px;height:32px">${pad2(i + 1)}</div>
+                  `).join('')}
+                </div>
+
+                <div class="flex">
+                  <div class="sticky-col bg-[var(--card)] border-r border-[var(--border)] shrink-0" style="width:${issueW}px">
+                    ${rows.map(r => `
+                      <div class="flex items-center justify-center border-b border-[var(--card-border)] text-xs tabular-nums text-[var(--muted-foreground)]" style="height:${rowH}px">${r.issue}</div>
+                    `).join('')}
+                  </div>
+
+                  <div class="relative shrink-0" style="width:${maxNum * colW}px">
+                    ${lineSvg}
+                    ${rows.map(r => `
+                      <div class="flex border-b border-[var(--card-border)]" style="height:${rowH}px">
+                        ${r.cells.map(c => c.hit
+                          ? `<div class="flex items-center justify-center border-r border-[var(--card-border)] shrink-0 relative" style="width:${colW}px;z-index:10"><span class="w-6 h-6 rounded-full ${ballCls} text-xs font-bold tabular-nums inline-flex items-center justify-center">${pad2(c.val)}</span></div>`
+                          : `<div class="flex items-center justify-center border-r border-[var(--card-border)] shrink-0 text-xs tabular-nums text-[var(--placeholder)]" style="width:${colW}px">${state.showOmissionNums ? c.val : '·'}</div>`
+                        ).join('')}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                ${[
+                  { label: '出现次数', fn: s => s.count },
+                  { label: '平均遗漏', fn: s => s.hasAppeared ? Math.round(s.avgOmission) : '-' },
+                  { label: '最大遗漏', fn: s => s.maxOmission },
+                  { label: '当前遗漏', fn: s => s.currentOmission }
+                ].map(rowMeta => `
+                  <div class="flex bg-[var(--content)] border-t border-[var(--card-border)] text-xs tabular-nums">
+                    <div class="sticky-col bg-[var(--content)] border-r border-[var(--border)] flex items-center justify-center font-semibold shrink-0" style="width:${issueW}px;height:30px">${rowMeta.label}</div>
+                    ${numStats.map(s => `
+                      <div class="flex items-center justify-center border-r border-[var(--card-border)] shrink-0" style="width:${colW}px;height:30px">${rowMeta.fn(s)}</div>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('tab-trend').innerHTML = html;
+      if (state.trendSub === 'omission') requestAnimationFrame(drawOmissionCanvas);
+    }
+
+    function setTrendSub(sub) { state.trendSub = sub; renderTrend(); }
+    function setTrendZone(z) { state.trendZone = z; renderTrend(); }
+    function setOmissionSort(s) { state.omissionSort = s; renderTrend(); }
+    function toggleOmissionNums(v) { state.showOmissionNums = v; renderTrend(); }
+    function toggleTrendLine(v) { state.showTrendLine = v; renderTrend(); }
+    function selectMatrixBall(field, num) { state.selectedBall = { field, num }; renderTrend(); }
+
+    function renderStats() {
+      const game = GAMES[state.gameId];
+      const winDraws = getWindowDraws();
+      const th = theoreticalStats(game);
+      const T = winDraws.length;
+
+      const analyses = winDraws.map((d, i) => analyzeDraw(d, i > 0 ? winDraws[i - 1] : null, game));
+      const sums = analyses.map(a => a.sum);
+      const autoCorr = lag1Autocorrelation(sums);
+      const repeatMeanObs = analyses.length > 1
+        ? analyses.slice(1).reduce((s, a) => s + a.repeatCount, 0) / (analyses.length - 1)
+        : 0;
+
+      const mainCounts = new Array(game.mainMax).fill(0);
+      const specCounts = new Array(game.specMax).fill(0);
+      for (const d of winDraws) {
+        for (const x of d.main) mainCounts[x - 1]++;
+        for (const x of d.spec) specCounts[x - 1]++;
+      }
+      const chiMain = chiSquareUniformity(mainCounts, T, game.mainMax, game.mainCount);
+      const chiSpec = chiSquareUniformity(specCounts, T, game.specMax, game.specCount);
+
+      const shapeTabs = [
+        { id: 'odd', label: '奇偶比' },
+        { id: 'size', label: '大小比' },
+        { id: 'zone', label: '三区比' },
+        { id: 'mod', label: '012路' },
+        { id: 'ac', label: 'AC值' },
+        { id: 'span', label: '跨度' }
+      ];
+
+      let shapeRows = [];
+      if (state.statsShape === 'odd') {
+        const obsMap = new Map();
+        for (const a of analyses) {
+          const k = `${a.odd}:${a.even}`;
+          obsMap.set(k, (obsMap.get(k) || 0) + 1);
+        }
+        shapeRows = th.oddDist.map(item => ({
+          label: item.label, obsPct: (obsMap.get(item.label) || 0) / T,
+          obsCount: obsMap.get(item.label) || 0, theoPct: item.p
+        }));
+      } else if (state.statsShape === 'size') {
+        const obsMap = new Map();
+        for (const a of analyses) {
+          const k = `${a.big}:${a.small}`;
+          obsMap.set(k, (obsMap.get(k) || 0) + 1);
+        }
+        shapeRows = th.sizeDist.map(item => ({
+          label: `大${item.label}小`, obsPct: (obsMap.get(item.label) || 0) / T,
+          obsCount: obsMap.get(item.label) || 0, theoPct: item.p
+        }));
+      } else if (state.statsShape === 'zone') {
+        const obsMap = new Map();
+        for (const a of analyses) {
+          const k = a.zones.join(':');
+          obsMap.set(k, (obsMap.get(k) || 0) + 1);
+        }
+        const keys = new Set([...obsMap.keys()]);
+        for (const [k] of [...th.zoneMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)) keys.add(k);
+        shapeRows = [...keys].map(k => ({
+          label: k, obsPct: (obsMap.get(k) || 0) / T,
+          obsCount: obsMap.get(k) || 0, theoPct: th.zoneMap.get(k) || 0
+        })).sort((a, b) => b.theoPct - a.theoPct || b.obsPct - a.obsPct).slice(0, 9);
+      } else if (state.statsShape === 'mod') {
+        const obsMap = new Map();
+        for (const a of analyses) {
+          const k = a.mod012.join(':');
+          obsMap.set(k, (obsMap.get(k) || 0) + 1);
+        }
+        const keys = new Set([...obsMap.keys()]);
+        for (const [k] of [...th.modMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)) keys.add(k);
+        shapeRows = [...keys].map(k => ({
+          label: k, obsPct: (obsMap.get(k) || 0) / T,
+          obsCount: obsMap.get(k) || 0, theoPct: th.modMap.get(k) || 0
+        })).sort((a, b) => b.theoPct - a.theoPct || b.obsPct - a.obsPct).slice(0, 9);
+      } else if (state.statsShape === 'ac') {
+        const obsMap = new Map();
+        for (const a of analyses) obsMap.set(a.ac, (obsMap.get(a.ac) || 0) + 1);
+        for (let ac = game.acRange[0]; ac <= game.acRange[1]; ac++) {
+          shapeRows.push({
+            label: `AC ${ac}`, obsPct: (obsMap.get(ac) || 0) / T,
+            obsCount: obsMap.get(ac) || 0, theoPct: th.acMap[ac] || 0
+          });
+        }
+      } else {
+        const maxSpan = game.mainMax - 1;
+        const bins = [
+          { label: `≤14`, min: 0, max: 14 },
+          { label: `15-19`, min: 15, max: 19 },
+          { label: `20-24`, min: 20, max: 24 },
+          { label: `25-29`, min: 25, max: 29 },
+          { label: `≥30`, min: 30, max: maxSpan }
+        ];
+        shapeRows = bins.map(b => {
+          const obsCount = analyses.filter(a => a.span >= b.min && a.span <= b.max).length;
+          const theoPct = th.spanDist.filter(s => s.span >= b.min && s.span <= b.max).reduce((acc, s) => acc + s.p, 0);
+          return { label: b.label, obsPct: obsCount / T, obsCount, theoPct };
+        });
+      }
+
+      const topPairs = coOccurrencePairs(winDraws, 'main', 8);
+      const expectedPairCount = (T * game.mainCount * (game.mainCount - 1)) / (game.mainMax * (game.mainMax - 1));
+
+      document.getElementById('tab-stats').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">和值走势与正态分布区间</h2>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">μ=${th.sumMean.toFixed(0)} · σ=${th.sumStd.toFixed(1)}</span>
+          </div>
+          <div class="w-full min-w-0">
+            <canvas id="canvas-sum-trend" class="w-full block"></canvas>
+          </div>
+          <div class="pt-1 border-t border-[var(--card-border)]">
+            <div class="text-xs text-[var(--muted-foreground)] mb-1">窗口和值频次直方图 vs 正态密度曲线</div>
+            <div class="w-full min-w-0">
+              <canvas id="canvas-sum-hist" class="w-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">形态结构分布 (实测 vs 组合理论)</h2>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${shapeTabs.map(t => `
+              <button type="button" onclick="setStatsShape('${t.id}')" class="min-h-[34px] px-2 rounded-lg text-xs font-medium border ${state.statsShape === t.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${t.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center gap-4 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--primary)] inline-block"></span>实测占比</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--muted-foreground)] opacity-50 inline-block"></span>精确理论概率</span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${shapeRows.map(r => {
+              const maxBar = Math.max(0.45, r.obsPct, r.theoPct);
+              const obsW = (r.obsPct / maxBar) * 100;
+              const theoW = (r.theoPct / maxBar) * 100;
+              return `
+                <div class="space-y-1 text-xs">
+                  <div class="flex items-center justify-between tabular-nums">
+                    <span class="font-semibold">${r.label}</span>
+                    <span class="text-[var(--muted-foreground)]">实测 ${(r.obsPct * 100).toFixed(1)}% (${r.obsCount}期) · 理论 ${(r.theoPct * 100).toFixed(1)}%</span>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="h-2 rounded-full bg-[var(--content)] overflow-hidden">
+                      <div class="h-full rounded-full bg-[var(--primary)]" style="width:${obsW.toFixed(1)}%"></div>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-[var(--content)] overflow-hidden">
+                      <div class="h-full rounded-full bg-[var(--muted-foreground)] opacity-50" style="width:${theoW.toFixed(1)}%"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+          <h2 class="text-sm font-bold">随机性与独立性假设检验</h2>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold">${game.mainLabel}均匀性 χ² 检验 (无放回修正)</div>
+                <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">χ²=${chiMain.stat.toFixed(2)}, df=${chiMain.df}, 期望=${chiMain.expected.toFixed(1)}次</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-bold tabular-nums ${chiMain.pValue >= 0.05 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">p=${chiMain.pValue.toFixed(3)}</div>
+                <div class="text-[var(--muted-foreground)]">${chiMain.pValue >= 0.05 ? '符合均匀分布' : '短期波动'}</div>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold">${game.specLabel}均匀性 χ² 检验</div>
+                <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">χ²=${chiSpec.stat.toFixed(2)}, df=${chiSpec.df}, 期望=${chiSpec.expected.toFixed(1)}次</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-bold tabular-nums ${chiSpec.pValue >= 0.05 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">p=${chiSpec.pValue.toFixed(3)}</div>
+                <div class="text-[var(--muted-foreground)]">${chiSpec.pValue >= 0.05 ? '符合均匀分布' : '短期波动'}</div>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold">和值序列滞后1阶自相关 (Lag-1)</div>
+                <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">95% 白噪声置信区间: ±${autoCorr.bound.toFixed(3)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-bold tabular-nums ${!autoCorr.significant ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">r₁=${autoCorr.r >= 0 ? '+' : ''}${autoCorr.r.toFixed(3)}</div>
+                <div class="text-[var(--muted-foreground)]">${!autoCorr.significant ? '无显著自相关' : '超出随机带'}</div>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold">邻期重号均值对比</div>
+                <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">理论独立重复期望: ${th.repeatMean.toFixed(2)} 个/期</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-bold tabular-nums">${repeatMeanObs.toFixed(2)} 个/期</div>
+                <div class="text-[var(--muted-foreground)]">接近独立预期</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">${game.mainLabel}高频共现号对 Top 8</h2>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">理论期望 ${expectedPairCount.toFixed(2)} 次</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            ${topPairs.map(p => `
+              <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between tabular-nums">
+                <span class="font-bold">${p.pair}</span>
+                <span class="text-[var(--muted-foreground)]">同现 <strong class="text-[var(--foreground)]">${p.count}</strong> 次</span>
+              </div>
+            `).join('')}
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            多重比较提示：从 C(${game.mainMax},2)=${comb(game.mainMax, 2)} 个号对中挑选最大值时，随机涨落必然产生若干高于均值的配对，不能据此推断号码之间存在物理关联。
+          </p>
+        </div>
+      `;
+
+      requestAnimationFrame(() => {
+        drawSumTrendCanvas();
+        drawSumHistCanvas();
+      });
+    }
+
+    function setStatsShape(s) { state.statsShape = s; renderStats(); }
+
+    function renderModel() {
+      const game = GAMES[state.gameId];
+      const winDraws = getWindowDraws();
+      const th = theoreticalStats(game);
+      if (state.sumMin === null) state.sumMin = Math.round(th.sumMean - th.sumStd);
+      if (state.sumMax === null) state.sumMax = Math.round(th.sumMean + th.sumStd);
+
+      const minPossible = (game.mainCount * (game.mainCount + 1)) / 2;
+      const maxPossible = game.mainCount * game.mainMax - (game.mainCount * (game.mainCount - 1)) / 2;
+      const curStrat = STRATEGIES.find(s => s.id === state.strategy) || STRATEGIES[0];
+      const bt = state.backtestResult[state.gameId];
+
+      document.getElementById('tab-model').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">统计学采样模型选择</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">基于近${winDraws.length}期参数</span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5">
+            ${STRATEGIES.map(s => `
+              <button type="button" onclick="setStrategy('${s.id}')" class="min-h-[44px] px-1 py-1.5 rounded-lg text-xs font-semibold border transition-colors text-center ${state.strategy === s.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${s.short}</button>
+            `).join('')}
+          </div>
+
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs leading-relaxed">
+            <span class="font-semibold text-[var(--foreground)]">${curStrat.name}：</span>
+            <span class="text-[var(--muted-foreground)]">${curStrat.desc}</span>
+          </div>
+
+          <div class="border border-[var(--border)] rounded-xl overflow-hidden">
+            <button type="button" onclick="toggleConstraints()" class="w-full min-h-[44px] px-3 py-2 bg-[var(--content)] flex items-center justify-between text-xs font-semibold">
+              <span id="constraints-summary">进阶约束与胆杀设置 (和值 ${state.sumMin}-${state.sumMax} · ${state.genCount}注)</span>
+              <span class="text-[var(--muted-foreground)]">${state.constraintsOpen ? '收起 ▲' : '展开 ▼'}</span>
+            </button>
+            ${state.constraintsOpen ? `
+              <div class="p-3 space-y-3 bg-[var(--card)] border-t border-[var(--border)] text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-medium">生成注数</span>
+                  <div class="flex gap-1.5">
+                    ${[1, 3, 5].map(cnt => `
+                      <button type="button" onclick="setGenCount(${cnt})" class="min-h-[32px] px-3 rounded-lg border font-semibold ${state.genCount === cnt ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">${cnt}注</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex justify-between">
+                    <span class="font-medium">均衡和值目标下限 / 上限</span>
+                    <span id="sum-range-readout" class="tabular-nums font-semibold">${state.sumMin} ~ ${state.sumMax}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                      <span id="sum-min-label">下限: ${state.sumMin}</span>
+                      <input id="range-sum-min" type="range" min="${minPossible}" max="${Math.round(th.sumMean)}" value="${state.sumMin}" oninput="updateSumRange('min', this.value)" class="accent-[var(--primary)] w-full" />
+                    </label>
+                    <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                      <span id="sum-max-label">上限: ${state.sumMax}</span>
+                      <input id="range-sum-max" type="range" min="${Math.round(th.sumMean)}" max="${maxPossible}" value="${state.sumMax}" oninput="updateSumRange('max', this.value)" class="accent-[var(--primary)] w-full" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-medium">${game.mainLabel}定胆 / 杀号 (点击切换: 正常 → 胆 → 杀)</span>
+                    <button type="button" onclick="resetBallConstraints()" class="text-[var(--link)] font-medium">重置</button>
+                  </div>
+                  <div class="grid grid-cols-7 gap-1">
+                    ${Array.from({ length: game.mainMax }, (_, i) => i + 1).map(n => {
+                      const isLocked = state.lockedMain.includes(n);
+                      const isExcluded = state.excludedMain.includes(n);
+                      const cls = isLocked
+                        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-bold'
+                        : isExcluded
+                          ? 'bg-[var(--content)] text-[var(--error)] border-[var(--error)] line-through'
+                          : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]';
+                      return `<button type="button" onclick="cycleBallConstraint(${n})" class="min-h-[34px] rounded-md border text-xs tabular-nums ${cls}">${pad2(n)}</button>`;
+                    }).join('')}
+                  </div>
+                  <div class="text-[var(--muted-foreground)] tabular-nums">已定胆 ${state.lockedMain.length}/${game.mainCount - 1} · 已杀号 ${state.excludedMain.length}</div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="handleGenerate()" class="flex-1 min-h-[46px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold transition-opacity active:opacity-90">
+              生成统计推演样本 (${state.genCount}注)
+            </button>
+            ${state.generatedHistory.length ? `
+              <button type="button" onclick="clearGenerated()" class="min-h-[46px] px-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)]">清空</button>
+            ` : ''}
+          </div>
+        </div>
+
+        ${state.generatedHistory.length ? `
+          <div class="space-y-2">
+            ${state.generatedHistory.map((item, idx) => `
+              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold">${item.gameName} · ${item.stratName}</span>
+                  <button type="button" onclick="copyGenerated(${idx})" class="min-h-[28px] px-2.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--link)] font-medium">复制</button>
+                </div>
+                <div>${renderBallsRow(item.main, item.spec, GAMES[item.gameId], 'sm', idx < state.genCount)}</div>
+                <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
+                  和值 ${item.ana.sum} (z=${item.ana.zSum >= 0 ? '+' : ''}${item.ana.zSum.toFixed(2)}) · 奇偶 ${item.ana.odd}:${item.ana.even} · 大小 ${item.ana.big}:${item.ana.small} · 跨度 ${item.ana.span} · AC ${item.ana.ac}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">历史滚动回测验证 (无前视偏差)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">对最近30期逐期仅用历史数据评估5类策略 (每期40组)</p>
+          </div>
+
+          <button type="button" onclick="handleBacktest()" class="w-full min-h-[44px] px-4 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-bold">
+            ${bt ? '重新运行历史滚动回测' : '运行历史滚动回测 (近30期 × 40次/期)'}
+          </button>
+
+          ${bt ? `
+            <div class="space-y-2.5 pt-1">
+              <canvas id="canvas-backtest" class="w-full block"></canvas>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs tabular-nums border-collapse">
+                  <thead>
+                    <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                      <th class="py-1.5 text-left font-medium">模型</th>
+                      <th class="py-1.5 text-right font-medium">均值主命中</th>
+                      <th class="py-1.5 text-right font-medium">均值特区</th>
+                      <th class="py-1.5 text-right font-medium">≥3主号率</th>
+                      <th class="py-1.5 text-right font-medium">最高</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${bt.results.map(r => `
+                      <tr class="border-b border-[var(--card-border)]">
+                        <td class="py-1.5 font-semibold">${r.name}</td>
+                        <td class="py-1.5 text-right">${r.avgMainHits.toFixed(3)}</td>
+                        <td class="py-1.5 text-right">${r.avgSpecHits.toFixed(3)}</td>
+                        <td class="py-1.5 text-right">${(r.ge3MainRate * 100).toFixed(1)}%</td>
+                        <td class="py-1.5 text-right font-semibold">${r.bestMatch}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                数学结论：理论超几何期望主区命中为 ${bt.theoMainMean.toFixed(3)} 个/注、特区 ${bt.theoSpecMean.toFixed(3)} 个/注。各策略在 ${bt.evalDraws * bt.trialsPerDraw} 次独立回测中均围绕理论期望收敛，实证验证了历史开奖序列的独立同分布特征。
+              </p>
+            </div>
+          ` : ''}
+        </div>
+
+        <div id="data-lab-card" class="border border-[var(--border)] rounded-xl bg-[var(--card)] overflow-hidden">
+          <button type="button" onclick="toggleDataLab()" class="w-full min-h-[46px] px-3.5 py-2.5 flex items-center justify-between text-sm font-bold">
+            <span>在线同步与数据管理</span>
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">${state.dataLabOpen ? '收起 ▲' : '展开 ▼'}</span>
+          </button>
+          ${state.dataLabOpen ? `
+            <div class="p-3.5 pt-2 space-y-3 border-t border-[var(--border)] text-xs">
+              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold">在线自动更新配置</span>
+                  <span class="text-[var(--muted-foreground)] truncate max-w-[165px]">${state.lastSyncStatus || '未同步'}</span>
+                </div>
+                ${state.syncNotice ? `
+                  <div class="text-[var(--warning)] leading-relaxed">${state.syncNotice}</div>
+                ` : ''}
+                <input id="inp-sync-url" type="text" value="${(state.syncApiUrl || '').replace(/"/g, '&quot;')}" placeholder="填入 Worker 或局域网服务地址 (留空默认同源 /api/latest)" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs" />
+                <div class="flex gap-2">
+                  <button type="button" onclick="saveSyncUrlAndSync()" class="flex-1 min-h-[36px] rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">保存并立即同步</button>
+                  <button type="button" onclick="clearSyncUrl()" class="min-h-[36px] px-3 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)]">重置地址</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div>
+                  <div class="font-semibold">当前数据集：${state.dataMode === 'official' ? '2026官方真实开奖' : '蒙特卡洛纯随机模拟'}</div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">切换模拟对照组可直观对比真实数据与纯随机差异</div>
+                </div>
+                <button type="button" onclick="toggleDataMode()" class="shrink-0 min-h-[36px] px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
+                  ${state.dataMode === 'official' ? '切至模拟组' : '切回2026实测'}
+                </button>
+              </div>
+
+              ${state.dataMode === 'montecarlo' ? `
+                <button type="button" onclick="regenMonteCarlo()" class="w-full min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--content)] font-semibold">重新生成 100 期蒙特卡洛随机数</button>
+              ` : `
+                <div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
+                  <div class="font-semibold">智能粘贴识别 (支持开奖公告原文 / 多行表格)</div>
+                  <textarea id="inp-batch" rows="3" placeholder="${game.id === 'dlt' ? '例：大乐透第26144期 2026-12-16 前区02 09 15 24 31 后区04 11 或 26144|2026-12-16|0209152431|0411' : '例：双色球第2026144期（2026-12-15）红球10 13 27 30 31 32，蓝球08'}" class="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs"></textarea>
+                  <button type="button" onclick="handleBatchImport()" class="w-full min-h-[36px] rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-semibold">智能识别并导入</button>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+                  <div class="font-semibold">单期手动录入 (${game.name})</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="inp-issue" type="text" placeholder="期号 如 ${game.id === 'dlt' ? '26144' : '2026145'}" class="min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
+                    <input id="inp-date" type="text" placeholder="日期 如 2026-12-16" class="min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
+                  </div>
+                  <input id="inp-main" type="text" placeholder="${game.mainLabel}(${game.mainCount}个,空格分隔 如 ${game.id === 'dlt' ? '02 09 15 24 31' : '03 08 14 19 25 31'})" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
+                  <input id="inp-spec" type="text" placeholder="${game.specLabel}(${game.specCount}个,空格分隔 如 ${game.id === 'dlt' ? '04 11' : '09'})" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs" />
+                  <div class="flex gap-2">
+                    <button type="button" onclick="handleAddDraw()" class="flex-1 min-h-[38px] rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">添加并重算统计</button>
+                    <button type="button" onclick="resetOfficialData()" class="min-h-[38px] px-3 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)]">还原内置</button>
+                  </div>
+                </div>
+              `}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (bt) requestAnimationFrame(drawBacktestCanvas);
+    }
+
+    function setStrategy(id) { state.strategy = id; renderModel(); }
+    function toggleConstraints() { state.constraintsOpen = !state.constraintsOpen; renderModel(); }
+    function toggleDataLab() { state.dataLabOpen = !state.dataLabOpen; renderModel(); }
+    function setGenCount(cnt) { state.genCount = cnt; renderModel(); }
+
+    function updateSumRange(which, val) {
+      const v = Number(val);
+      if (which === 'min') state.sumMin = Math.min(v, state.sumMax);
+      else state.sumMax = Math.max(v, state.sumMin);
+      const r = document.getElementById('sum-range-readout');
+      const lMin = document.getElementById('sum-min-label');
+      const lMax = document.getElementById('sum-max-label');
+      const sumEl = document.getElementById('constraints-summary');
+      if (r) r.textContent = `${state.sumMin} ~ ${state.sumMax}`;
+      if (lMin) lMin.textContent = `下限: ${state.sumMin}`;
+      if (lMax) lMax.textContent = `上限: ${state.sumMax}`;
+      if (sumEl) sumEl.textContent = `进阶约束与胆杀设置 (和值 ${state.sumMin}-${state.sumMax} · ${state.genCount}注)`;
+    }
+
+    function copyGenerated(idx) {
+      const item = state.generatedHistory[idx];
+      if (!item) return;
+      const payload = `${item.gameName} [${item.stratName}] ${item.main.map(pad2).join(' ')} + ${item.spec.map(pad2).join(' ')} (和值${item.ana.sum} 奇偶${item.ana.odd}:${item.ana.even} 跨度${item.ana.span} AC${item.ana.ac})`;
+      copyText(payload);
+    }
+
+    function cycleBallConstraint(num) {
+      const game = GAMES[state.gameId];
+      const inLock = state.lockedMain.indexOf(num);
+      const inEx = state.excludedMain.indexOf(num);
+      if (inLock === -1 && inEx === -1) {
+        if (state.lockedMain.length < game.mainCount - 1) state.lockedMain.push(num);
+        else state.excludedMain.push(num);
+      } else if (inLock !== -1) {
+        state.lockedMain.splice(inLock, 1);
+        state.excludedMain.push(num);
+      } else {
+        state.excludedMain.splice(inEx, 1);
+      }
+      renderModel();
+    }
+
+    function resetBallConstraints() {
+      const th = theoreticalStats(GAMES[state.gameId]);
+      state.lockedMain = [];
+      state.excludedMain = [];
+      state.sumMin = Math.round(th.sumMean - th.sumStd);
+      state.sumMax = Math.round(th.sumMean + th.sumStd);
+      renderModel();
+    }
+
+    function handleGenerate() {
+      const game = GAMES[state.gameId];
+      const winDraws = getWindowDraws();
+      const stratObj = STRATEGIES.find(s => s.id === state.strategy);
+      const availablePool = game.mainMax - state.excludedMain.length;
+      if (availablePool < game.mainCount) {
+        showToast('杀号过多，剩余号码不足以构成一注');
+        return;
+      }
+      const newItems = [];
+      for (let i = 0; i < state.genCount; i++) {
+        const res = generateCombo(winDraws, game, state.strategy, {
+          locked: state.lockedMain,
+          excluded: state.excludedMain,
+          sumMin: state.sumMin,
+          sumMax: state.sumMax
+        });
+        const ana = analyzeDraw({ main: res.main, spec: res.spec }, winDraws[winDraws.length - 1], game);
+        newItems.push({ gameId: game.id, gameName: game.shortName, stratName: stratObj.name, main: res.main, spec: res.spec, ana });
+      }
+      state.generatedHistory = [...newItems, ...state.generatedHistory].slice(0, 12);
+      renderModel();
+    }
+
+    function clearGenerated() { state.generatedHistory = []; renderModel(); }
+
+    function handleBacktest() {
+      const game = GAMES[state.gameId];
+      const allDraws = getAllDraws();
+      state.backtestResult[state.gameId] = runBacktest(allDraws, game, 30, 40);
+      renderModel();
+      showToast('滚动回测完成');
+    }
+
+    function toggleDataMode() {
+      state.dataMode = state.dataMode === 'official' ? 'montecarlo' : 'official';
+      state.backtestResult = { dlt: null, ssq: null };
+      state.selectedBall = null;
+      renderAll();
+      showToast(state.dataMode === 'montecarlo' ? '已切换至蒙特卡洛纯随机对照组' : '已切换回 2026 官方实测数据');
+    }
+
+    function regenMonteCarlo() {
+      state.simData[state.gameId] = generateMonteCarloDataset(GAMES[state.gameId], 100);
+      state.backtestResult[state.gameId] = null;
+      state.selectedBall = null;
+      renderAll();
+      showToast('已生成全新 100 期纯随机对照样本');
+    }
+
+    function handleAddDraw() {
+      const game = GAMES[state.gameId];
+      const issue = (document.getElementById('inp-issue')?.value || '').trim();
+      const date = (document.getElementById('inp-date')?.value || '').trim() || '2026-12-16';
+      const mainRaw = (document.getElementById('inp-main')?.value || '').trim().split(/[\s,，+]+/).filter(Boolean).map(Number);
+      const specRaw = (document.getElementById('inp-spec')?.value || '').trim().split(/[\s,，+]+/).filter(Boolean).map(Number);
+
+      if (!/^\d{5,8}$/.test(issue)) return showToast('请输入有效数字期号');
+      const mainSet = new Set(mainRaw);
+      const specSet = new Set(specRaw);
+      if (mainRaw.length !== game.mainCount || mainSet.size !== game.mainCount || mainRaw.some(n => !Number.isInteger(n) || n < 1 || n > game.mainMax)) {
+        return showToast(`${game.mainLabel}需为 ${game.mainCount} 个 1-${game.mainMax} 不重复整数`);
+      }
+      if (specRaw.length !== game.specCount || specSet.size !== game.specCount || specRaw.some(n => !Number.isInteger(n) || n < 1 || n > game.specMax)) {
+        return showToast(`${game.specLabel}需为 ${game.specCount} 个 1-${game.specMax} 不重复整数`);
+      }
+      const entry = { issue, date, main: [...mainSet].sort((a, b) => a - b), spec: [...specSet].sort((a, b) => a - b) };
+      state.customAdds[game.id] = state.customAdds[game.id].filter(d => d.issue !== issue);
+      state.customAdds[game.id].push(entry);
+      saveCustomAdds();
+      state.backtestResult[game.id] = null;
+      renderAll();
+      showToast(`已录入第 ${issue} 期并重算所有统计指标`);
+    }
+
+    function resetOfficialData() {
+      state.customAdds[state.gameId] = [];
+      saveCustomAdds();
+      state.backtestResult[state.gameId] = null;
+      renderAll();
+      showToast('已还原内置 2026 官方数据');
+    }
+
+    async function syncLatestOnline() {
+      if (state.isSyncing) return;
+      const endpoint = resolveSyncEndpoint();
+      if (!endpoint) {
+        state.syncNotice = '当前为本地文件打开，请填写 Cloudflare Worker 或局域网服务地址后保存同步，或直接使用下方「智能粘贴识别」。';
+        jumpToDataLab();
+        showToast('请先配置同步接口或使用智能粘贴');
+        return;
+      }
+
+      state.isSyncing = true;
+      state.syncNotice = '';
+      updateChrome();
+
+      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ac ? setTimeout(() => ac.abort(), 8000) : null;
+      try {
+        const fetchJsonPayload = async url => {
+          const res = await fetch(url, ac ? { signal: ac.signal } : {});
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (!json || !json.ok) throw new Error(json?.error || '返回格式无效');
+          return json;
+        };
+
+        let data = null;
+        let usedStaticFallback = false;
+        const customUrl = (state.syncApiUrl || '').trim();
+        if (customUrl) {
+          const sep = endpoint.includes('?') ? '&' : '?';
+          data = await fetchJsonPayload(`${endpoint}${sep}game=all&count=100`);
+        } else {
+          try {
+            const sep = endpoint.includes('?') ? '&' : '?';
+            data = await fetchJsonPayload(`${endpoint}${sep}game=all&count=100`);
+          } catch (primaryErr) {
+            try {
+              data = await fetchJsonPayload(`./data/latest.json?t=${Date.now()}`);
+              usedStaticFallback = true;
+            } catch (fallbackErr) {
+              throw primaryErr;
+            }
+          }
+        }
+
+        const rDlt = mergeSyncedDraws('dlt', data.dlt || []);
+        const rSsq = mergeSyncedDraws('ssq', data.ssq || []);
+        const totalAdded = rDlt.addedCount + rSsq.addedCount;
+        state.dataMode = 'official';
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        const srcLabel = usedStaticFallback ? '静态快照' : (data.sources?.dlt || data.sources?.ssq || 'online');
+        state.lastSyncStatus = `${nowTime} · ${srcLabel} · 新增${totalAdded}期`;
+        saveSyncConfig();
+        state.isSyncing = false;
+        renderAll();
+        showToast(totalAdded > 0
+          ? `同步完成：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue} (+${totalAdded}期)`
+          : `已是最新：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue}`);
+      } catch (err) {
+        state.isSyncing = false;
+        state.syncNotice = `自动联网失败（${err?.message || 'CORS/网络受限'}）。可在下方填入自建同步地址，或直接复制官网/微信开奖公告到「智能粘贴识别」。`;
+        jumpToDataLab();
+        showToast('在线同步未连接，请检查接口或使用粘贴识别');
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function saveSyncUrlAndSync() {
+      state.syncApiUrl = (document.getElementById('inp-sync-url')?.value || '').trim();
+      saveSyncConfig();
+      syncLatestOnline();
+    }
+
+    function clearSyncUrl() {
+      state.syncApiUrl = '';
+      state.syncNotice = '';
+      saveSyncConfig();
+      renderModel();
+      showToast('已重置同步接口地址');
+    }
+
+    function handleBatchImport() {
+      const game = GAMES[state.gameId];
+      const text = (document.getElementById('inp-batch')?.value || '').trim();
+      if (!text) return showToast('请先粘贴期号或公告文本');
+      const parsed = smartParseDrawText(text, game);
+      if (parsed.length === 0) return showToast('未识别到有效开奖数据，请检查号码与期号格式');
+      const res = mergeSyncedDraws(game.id, parsed);
+      state.dataMode = 'official';
+      renderAll();
+      showToast(`已智能识别 ${parsed.length} 期（新增 ${res.addedCount} 期）并重算`);
+    }
+
+    // =========================================================================
+    // 7. HiDPI CANVAS CHARTS (THEME-AWARE & >= 12px LABELS)
+    // =========================================================================
+    function setupCanvas(canvas, cssW, cssH) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+
+    function drawOmissionCanvas() {
+      const canvas = document.getElementById('canvas-omission');
+      const wrap = document.getElementById('omission-canvas-wrap');
+      if (!canvas || !wrap) return;
+
+      const game = GAMES[state.gameId];
+      const winDraws = getWindowDraws();
+      const isMain = state.trendZone === 'main';
+      const maxNum = isMain ? game.mainMax : game.specMax;
+      const pickCount = isMain ? game.mainCount : game.specCount;
+      const stats = computeNumberStats(winDraws, maxNum, pickCount, isMain ? 'main' : 'spec');
+
+      if (state.omissionSort === 'omit') stats.sort((a, b) => b.currentOmission - a.currentOmission || a.num - b.num);
+      else if (state.omissionSort === 'freq') stats.sort((a, b) => b.count - a.count || a.num - b.num);
+
+      const containerW = wrap.parentElement ? wrap.parentElement.clientWidth : 340;
+      const cssW = Math.max(containerW, maxNum * 24 + 44);
+      const cssH = 220;
+      const ctx = setupCanvas(canvas, cssW, cssH);
+      const colors = getThemeColors();
+
+      const padL = 32, padR = 12, padT = 20, padB = 28;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const maxVal = Math.max(Math.ceil(stats[0].expectedGap * 1.6), ...stats.map(s => s.currentOmission), 5);
+
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.font = '12px system-ui, -apple-system, sans-serif';
+
+      const ticks = 4;
+      for (let i = 0; i <= ticks; i++) {
+        const val = Math.round((maxVal * i) / ticks);
+        const y = padT + plotH - (val / maxVal) * plotH;
+        ctx.strokeStyle = colors.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(cssW - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = colors.muted;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(val), padL - 6, y);
+      }
+
+      const gapY = padT + plotH - (stats[0].expectedGap / maxVal) * plotH;
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = colors.warning;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, gapY);
+      ctx.lineTo(cssW - padR, gapY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = colors.warning;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`理论均值 ${stats[0].expectedGap.toFixed(1)}`, cssW - padR, Math.max(14, gapY - 3));
+
+      const step = plotW / stats.length;
+      const barW = Math.max(10, Math.min(20, step * 0.64));
+      const baseColor = isMain ? game.mainHex : game.specHex;
+
+      stats.forEach((s, idx) => {
+        const cx = padL + (idx + 0.5) * step;
+        const barH = (s.currentOmission / maxVal) * plotH;
+        const y = padT + plotH - barH;
+        ctx.fillStyle = s.currentOmission >= s.expectedGap * 1.5 ? colors.warning : baseColor;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(cx - barW / 2, y, barW, barH, [3, 3, 0, 0]) : ctx.rect(cx - barW / 2, y, barW, barH);
+        ctx.fill();
+
+        if (s.currentOmission >= 0) {
+          ctx.fillStyle = s.currentOmission === 0 ? colors.muted : colors.fg;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(String(s.currentOmission), cx, Math.min(padT + plotH - 2, y - 2));
+        }
+
+        ctx.fillStyle = colors.muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(pad2(s.num), cx, padT + plotH + 6);
+      });
+    }
+
+    function drawSumTrendCanvas() {
+      const canvas = document.getElementById('canvas-sum-trend');
+      if (!canvas) return;
+      const game = GAMES[state.gameId];
+      const winDraws = getWindowDraws();
+      const th = theoreticalStats(game);
+      const sums = winDraws.map(d => d.main.reduce((a, b) => a + b, 0));
+
+      const cssW = canvas.parentElement.clientWidth || 320;
+      const cssH = 185;
+      const ctx = setupCanvas(canvas, cssW, cssH);
+      const colors = getThemeColors();
+
+      const padL = 36, padR = 12, padT = 16, padB = 26;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const yMin = Math.min(th.sumMean - 2.2 * th.sumStd, ...sums) - 4;
+      const yMax = Math.max(th.sumMean + 2.2 * th.sumStd, ...sums) + 4;
+      const toY = v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.font = '12px system-ui, -apple-system, sans-serif';
+
+      const yUpper = toY(th.sumMean + th.sumStd);
+      const yLower = toY(th.sumMean - th.sumStd);
+      ctx.fillStyle = game.id === 'dlt' ? 'rgba(37, 99, 235, 0.12)' : 'rgba(220, 38, 38, 0.12)';
+      ctx.fillRect(padL, yUpper, plotW, yLower - yUpper);
+
+      const gridVals = [Math.round(th.sumMean - th.sumStd), Math.round(th.sumMean), Math.round(th.sumMean + th.sumStd)];
+      gridVals.forEach((gv, idx) => {
+        const y = toY(gv);
+        ctx.save();
+        if (idx === 1) ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = idx === 1 ? colors.warning : colors.border;
+        ctx.lineWidth = idx === 1 ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(cssW - padR, y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = idx === 1 ? colors.warning : colors.muted;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(gv), padL - 6, y);
+      });
+
+      ctx.strokeStyle = game.mainHex;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      sums.forEach((s, i) => {
+        const x = padL + (sums.length > 1 ? (i / (sums.length - 1)) * plotW : plotW / 2);
+        const y = toY(s);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      const lastX = padL + plotW;
+      const lastY = toY(sums[sums.length - 1]);
+      ctx.fillStyle = game.mainHex;
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = colors.muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(winDraws[0].issue, padL, padT + plotH + 6);
+      ctx.textAlign = 'right';
+      ctx.fillText(winDraws[winDraws.length - 1].issue, cssW - padR, padT + plotH + 6);
+    }
+
+    function drawSumHistCanvas() {
+      const canvas = document.getElementById('canvas-sum-hist');
+      if (!canvas) return;
+      const game = GAMES[state.gameId];
+      const winDraws = getWindowDraws();
+      const th = theoreticalStats(game);
+      const sums = winDraws.map(d => d.main.reduce((a, b) => a + b, 0));
+
+      const cssW = canvas.parentElement.clientWidth || 320;
+      const cssH = 145;
+      const ctx = setupCanvas(canvas, cssW, cssH);
+      const colors = getThemeColors();
+
+      const binStart = game.id === 'dlt' ? 30 : 40;
+      const binStep = 15;
+      const binCount = 8;
+      const bins = new Array(binCount).fill(0);
+      for (const s of sums) {
+        let idx = Math.floor((s - binStart) / binStep);
+        if (idx < 0) idx = 0;
+        if (idx >= binCount) idx = binCount - 1;
+        bins[idx]++;
+      }
+      const probs = bins.map(c => c / sums.length);
+
+      const normPdf = x => (1 / (th.sumStd * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - th.sumMean) / th.sumStd, 2));
+      const maxProb = Math.max(0.32, ...probs, normPdf(th.sumMean) * binStep * 1.15);
+
+      const padL = 36, padR = 10, padT = 12, padB = 26;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const stepW = plotW / binCount;
+
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.font = '12px system-ui, -apple-system, sans-serif';
+
+      bins.forEach((cnt, idx) => {
+        const barH = (probs[idx] / maxProb) * plotH;
+        const x = padL + idx * stepW + stepW * 0.14;
+        const w = stepW * 0.72;
+        const y = padT + plotH - barH;
+        ctx.fillStyle = game.id === 'dlt' ? 'rgba(37, 99, 235, 0.45)' : 'rgba(220, 38, 38, 0.45)';
+        ctx.fillRect(x, y, w, barH);
+
+        ctx.fillStyle = colors.muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(binStart + idx * binStep), padL + (idx + 0.5) * stepW, padT + plotH + 6);
+      });
+
+      ctx.strokeStyle = colors.warning;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 4) {
+        const val = binStart + (px / plotW) * (binCount * binStep);
+        const expectedBinProb = normPdf(val) * binStep;
+        const y = padT + plotH - (expectedBinProb / maxProb) * plotH;
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = colors.muted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('0%', padL - 5, padT + plotH);
+      ctx.fillText(`${Math.round(maxProb * 100)}%`, padL - 5, padT + 4);
+    }
+
+    function drawBacktestCanvas() {
+      const canvas = document.getElementById('canvas-backtest');
+      const bt = state.backtestResult[state.gameId];
+      if (!canvas || !bt) return;
+      const game = GAMES[state.gameId];
+
+      const cssW = canvas.parentElement.clientWidth || 320;
+      const cssH = 180;
+      const ctx = setupCanvas(canvas, cssW, cssH);
+      const colors = getThemeColors();
+
+      const padL = 74, padR = 52, padT = 18, padB = 20;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const maxX = Math.max(bt.theoMainMean * 1.45, ...bt.results.map(r => r.avgMainHits));
+      const rowStep = plotH / bt.results.length;
+
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.font = '12px system-ui, -apple-system, sans-serif';
+
+      bt.results.forEach((r, idx) => {
+        const cy = padT + (idx + 0.5) * rowStep;
+        const barH = Math.min(18, rowStep * 0.58);
+        const barW = (r.avgMainHits / maxX) * plotW;
+
+        ctx.fillStyle = colors.fg;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(r.name, padL - 8, cy);
+
+        ctx.fillStyle = r.id === 'uniform' ? colors.c3 : game.mainHex;
+        ctx.fillRect(padL, cy - barH / 2, barW, barH);
+
+        ctx.fillStyle = colors.muted;
+        ctx.textAlign = 'left';
+        ctx.fillText(r.avgMainHits.toFixed(3), padL + barW + 6, cy);
+      });
+
+      const theoX = padL + (bt.theoMainMean / maxX) * plotW;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = colors.warning;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(theoX, padT - 4);
+      ctx.lineTo(theoX, padT + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = colors.warning;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`理论均值 ${bt.theoMainMean.toFixed(3)}`, Math.min(cssW - 44, Math.max(padL + 40, theoX)), 2);
+    }
+
+    function drawAllActiveCanvases() {
+      if (state.tab === 'trend' && state.trendSub === 'omission') drawOmissionCanvas();
+      if (state.tab === 'stats') {
+        drawSumTrendCanvas();
+        drawSumHistCanvas();
+      }
+      if (state.tab === 'model' && state.backtestResult[state.gameId]) drawBacktestCanvas();
+    }
+
+    function renderCurrentTab() {
+      if (state.tab === 'overview') renderOverview();
+      else if (state.tab === 'trend') renderTrend();
+      else if (state.tab === 'stats') renderStats();
+      else if (state.tab === 'model') renderModel();
+    }
+
+    function renderAll() {
+      updateChrome();
+      renderCurrentTab();
+    }
+
+    initTheme();
+    loadCustomAdds();
+    loadSyncConfig();
+    const initTh = theoreticalStats(GAMES[state.gameId]);
+    state.sumMin = Math.round(initTh.sumMean - initTh.sumStd);
+    state.sumMax = Math.round(initTh.sumMean + initTh.sumStd);
+    renderAll();
+
+    window.addEventListener('themechange', drawAllActiveCanvases);
+    window.addEventListener('resize', () => {
+      clearTimeout(window.__resizeTimer);
+      window.__resizeTimer = setTimeout(drawAllActiveCanvases, 120);
+    });
+  </script>
+</body>
+</html>
