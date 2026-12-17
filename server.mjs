@@ -317,5 +317,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`数理彩研 v2.0 服务已启动: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/`);
+  console.log(`数理彩研 v2.1 服务已启动: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/`);
 });
