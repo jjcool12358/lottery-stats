@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
-  <title>数理彩研 v2.0 · 大乐透/双色球/排列3/排列5统计学实验室</title>
+  <title>数理彩研 v2.1 · 大乐透/双色球/排列3/排列5统计学实验室</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
@@ -235,6 +235,7 @@
     .gap-2\.5 { gap: 0.625rem; }
     .gap-3 { gap: 0.75rem; }
     .gap-4 { gap: 1rem; }
+    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
     .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
     .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
     .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
@@ -373,7 +374,7 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-[15px] font-bold leading-tight truncate">数理彩研 v2.0 · 统计实验室</h1>
+            <h1 class="text-[15px] font-bold leading-tight truncate">数理彩研 v2.1 · 统计实验室</h1>
             <p class="text-xs text-[var(--muted-foreground)] leading-tight truncate">概率分布 · 假设检验 · 样本推演</p>
           </div>
         </div>
@@ -967,6 +968,155 @@
         hasConsecutive: consecutivePairs > 0,
         repeatCount, ac
       };
+    }
+
+    function evaluateTicketFeatures(main, spec, game, winDraws, allDraws) {
+      const th = theoreticalStats(game);
+      const safeWin = Array.isArray(winDraws) ? winDraws : [];
+      const safeAll = Array.isArray(allDraws) ? allDraws : [];
+      const prevDraw = safeAll.length ? safeAll[safeAll.length - 1] : (safeWin.length ? safeWin[safeWin.length - 1] : null);
+      const ana = analyzeDraw({ main, spec }, prevDraw, game);
+      const isPos = game.type === 'positional';
+      const absZ = Math.abs(ana.zSum);
+      const sumBandShort = absZ <= 1.0 ? '常见区(±1σ内)' : (absZ <= 1.96 ? '边缘区(1~2σ)' : '极端偏离(>2σ)');
+      const sumBandCls = absZ <= 1.0 ? 'text-[var(--success)]' : (absZ <= 1.96 ? 'text-[var(--warning)]' : 'text-[var(--error)]');
+
+      let ballDetails = [];
+      let hotCount = 0, warmCount = 0, coldCount = 0, omitSum = 0;
+
+      if (isPos) {
+        const posStats = game.posLabels.map((_, idx) => computePositionalStats(safeWin, game, idx));
+        ballDetails = main.map((num, idx) => {
+          const st = posStats[idx] ? posStats[idx][num] : null;
+          const omit = st ? st.currentOmission : 0;
+          const temp = st ? st.temp : 'warm';
+          const count = st ? st.count : 0;
+          if (temp === 'hot') hotCount++;
+          else if (temp === 'cold') coldCount++;
+          else warmCount++;
+          omitSum += omit;
+          return {
+            zone: 'main',
+            index: idx,
+            label: game.posLabels[idx] || `位${idx + 1}`,
+            num,
+            text: String(num),
+            omission: omit,
+            temp,
+            count
+          };
+        });
+      } else {
+        const mStats = computeNumberStats(safeWin, game.mainMax, game.mainCount, 'main');
+        const sStats = computeNumberStats(safeWin, game.specMax, game.specCount, 'spec');
+        for (let i = 0; i < main.length; i++) {
+          const num = main[i];
+          const st = mStats[num - 1];
+          const omit = st ? st.currentOmission : 0;
+          const temp = st ? st.temp : 'warm';
+          const count = st ? st.count : 0;
+          if (temp === 'hot') hotCount++;
+          else if (temp === 'cold') coldCount++;
+          else warmCount++;
+          omitSum += omit;
+          ballDetails.push({
+            zone: 'main',
+            index: i,
+            label: `${game.mainLabel}${i + 1}`,
+            num,
+            text: pad2(num),
+            omission: omit,
+            temp,
+            count
+          });
+        }
+        for (let i = 0; i < spec.length; i++) {
+          const num = spec[i];
+          const st = sStats[num - 1];
+          const omit = st ? st.currentOmission : 0;
+          const temp = st ? st.temp : 'warm';
+          const count = st ? st.count : 0;
+          ballDetails.push({
+            zone: 'spec',
+            index: i,
+            label: `${game.specLabel}${game.specCount > 1 ? i + 1 : ''}`,
+            num,
+            text: pad2(num),
+            omission: omit,
+            temp,
+            count
+          });
+        }
+      }
+
+      const avgMainOmission = main.length > 0 ? omitSum / main.length : 0;
+      let exactMatchIssue = null;
+      let highOverlapCount = 0;
+      let maxOverlap = null;
+
+      if (isPos) {
+        const candCounts = new Array(10).fill(0);
+        for (const d of main) candCounts[d]++;
+        for (const d of safeAll) {
+          let posHit = 0;
+          const drawCounts = new Array(10).fill(0);
+          for (let i = 0; i < game.mainCount; i++) {
+            if (d.main[i] === main[i]) posHit++;
+            drawCounts[d.main[i]]++;
+          }
+          let groupHit = 0;
+          for (let k = 0; k <= 9; k++) groupHit += Math.min(candCounts[k], drawCounts[k]);
+          if (posHit === game.mainCount) exactMatchIssue = d.issue;
+          if (posHit >= 2) highOverlapCount++;
+          if (!maxOverlap || posHit > maxOverlap.mainHits || (posHit === maxOverlap.mainHits && groupHit > maxOverlap.specHits)) {
+            maxOverlap = { issue: d.issue, date: d.date, mainHits: posHit, specHits: groupHit };
+          }
+        }
+      } else {
+        const mainSet = new Set(main);
+        const specSet = new Set(spec);
+        for (const d of safeAll) {
+          let mHit = 0;
+          for (const x of d.main) if (mainSet.has(x)) mHit++;
+          let sHit = 0;
+          for (const x of d.spec) if (specSet.has(x)) sHit++;
+          if (mHit === game.mainCount && sHit === game.specCount) exactMatchIssue = d.issue;
+          if (mHit >= 3) highOverlapCount++;
+          if (!maxOverlap || mHit > maxOverlap.mainHits || (mHit === maxOverlap.mainHits && sHit > maxOverlap.specHits)) {
+            maxOverlap = { issue: d.issue, date: d.date, mainHits: mHit, specHits: sHit };
+          }
+        }
+      }
+
+      return {
+        ana, th, sumBandShort, sumBandCls,
+        hotCount, warmCount, coldCount, avgMainOmission,
+        ballDetails, exactMatchIssue, maxOverlap, highOverlapCount,
+        historyCount: safeAll.length
+      };
+    }
+
+    function formatFeatureDiff(originFeat, curFeat, game) {
+      if (!originFeat || !curFeat) return [];
+      const o = originFeat.ana;
+      const c = curFeat.ana;
+      const diffs = [];
+      if (o.sum !== c.sum) diffs.push(`和值 ${o.sum}→${c.sum}`);
+      if (game.type === 'positional') {
+        if (o.patternLabel !== c.patternLabel) diffs.push(`形态 ${o.patternLabel}→${c.patternLabel}`);
+        if (o.sumTail !== c.sumTail) diffs.push(`和尾 ${o.sumTail}→${c.sumTail}`);
+      }
+      if (o.odd !== c.odd) diffs.push(`奇偶 ${o.odd}:${o.even}→${c.odd}:${c.even}`);
+      if (o.big !== c.big) diffs.push(`大小 ${o.big}:${o.small}→${c.big}:${c.small}`);
+      if (o.span !== c.span) diffs.push(`跨度 ${o.span}→${c.span}`);
+      if (game.type !== 'positional') {
+        if (o.ac !== c.ac) diffs.push(`AC ${o.ac}→${c.ac}`);
+        if (o.zones.join(':') !== c.zones.join(':')) diffs.push(`三区 ${o.zones.join(':')}→${c.zones.join(':')}`);
+      }
+      if (o.mod012.join(':') !== c.mod012.join(':')) diffs.push(`012路 ${o.mod012.join(':')}→${c.mod012.join(':')}`);
+      if (o.consecutivePairs !== c.consecutivePairs) diffs.push(`连号 ${o.consecutivePairs}对→${c.consecutivePairs}对`);
+      if (o.repeatCount !== c.repeatCount) diffs.push(`上期重号 ${o.repeatCount}→${c.repeatCount}`);
+      return diffs;
     }
 
     function computeNumberStats(draws, maxNum, pickCount, field) {
@@ -1592,9 +1742,64 @@
       syncNotice: '',
       simData: { dlt: null, ssq: null, p3: null, p5: null },
       customAdds: { dlt: [], ssq: [], p3: [], p5: [] },
-      generatedHistory: [],
+      generatedHistory: { dlt: [], ssq: [], p3: [], p5: [] },
+      draft: null,
+      expandedTicketId: null,
+      animateLatestCount: 0,
       backtestResult: { dlt: null, ssq: null, p3: null, p5: null }
     };
+
+    function makeTicketId() {
+      return `t_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function isValidTicketForGame(item, game) {
+      if (!item || !game || !Array.isArray(item.main)) return false;
+      if (game.type === 'positional') {
+        return item.main.length === game.mainCount && item.main.every(n => Number.isInteger(n) && n >= 0 && n <= 9);
+      }
+      if (!Array.isArray(item.spec)) return false;
+      const ms = new Set(item.main);
+      const ss = new Set(item.spec);
+      return (
+        ms.size === game.mainCount &&
+        ss.size === game.specCount &&
+        item.main.every(n => Number.isInteger(n) && n >= 1 && n <= game.mainMax) &&
+        item.spec.every(n => Number.isInteger(n) && n >= 1 && n <= game.specMax)
+      );
+    }
+
+    function loadGeneratedHistory() {
+      try {
+        const raw = localStorage.getItem('lottery_stats_generated_v2');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        for (const gid of ['dlt', 'ssq', 'p3', 'p5']) {
+          const game = GAMES[gid];
+          const list = Array.isArray(parsed[gid]) ? parsed[gid] : [];
+          state.generatedHistory[gid] = list
+            .filter(it => isValidTicketForGame(it, game))
+            .slice(0, 20)
+            .map(it => ({
+              id: typeof it.id === 'string' && it.id ? it.id : makeTicketId(),
+              gameId: gid,
+              gameName: game.shortName,
+              stratName: typeof it.stratName === 'string' && it.stratName ? it.stratName : '历史保存',
+              originStratName: typeof it.originStratName === 'string' ? it.originStratName : '',
+              main: game.type === 'positional' ? it.main.map(Number) : [...new Set(it.main.map(Number))].sort((a, b) => a - b),
+              spec: game.type === 'positional' ? [] : [...new Set(it.spec.map(Number))].sort((a, b) => a - b),
+              createdAt: Number(it.createdAt) || Date.now()
+            }));
+        }
+      } catch (e) {}
+    }
+
+    function saveGeneratedHistory() {
+      try {
+        localStorage.setItem('lottery_stats_generated_v2', JSON.stringify(state.generatedHistory));
+      } catch (e) {}
+    }
 
     function loadCustomAdds() {
       try {
@@ -1973,6 +2178,54 @@
       return html;
     }
 
+    function renderInteractiveBallsRow(main, spec, game, opts = {}) {
+      const size = opts.size || 'sm';
+      const animate = !!opts.animate;
+      const cls = size === 'sm' ? 'w-7 h-7 text-xs' : 'w-[34px] h-[34px] text-[14px]';
+      const anim = animate ? 'animate-ball' : '';
+      const mode = opts.mode || 'card';
+      const ticketId = opts.ticketId || '';
+      const activeZone = opts.activeZone || '';
+      const activeIndex = opts.activeIndex ?? -1;
+
+      const makeBtn = (zone, idx, valText, ballClass, delay) => {
+        const isActive = mode === 'draft' && activeZone === zone && activeIndex === idx;
+        const ring = isActive ? 'ring-2 ring-[var(--primary)]' : '';
+        const handler = mode === 'draft'
+          ? `selectDraftSlot('${zone}', ${idx})`
+          : `startEditGenerated('${ticketId}', '${zone}', ${idx})`;
+        return `<button type="button" onclick="${handler}" class="${cls} ${ballClass} ${anim} ${ring} border-transparent rounded-full font-bold tabular-nums inline-flex items-center justify-center shrink-0 cursor-pointer" ${delay}>${valText}</button>`;
+      };
+
+      if (game.type === 'positional') {
+        let html = '<div class="flex items-center flex-wrap gap-2">';
+        main.forEach((n, idx) => {
+          const delay = animate ? `style="animation-delay:${idx * 35}ms"` : '';
+          const posLbl = (game.posLabels && game.posLabels[idx]) || '';
+          if (size === 'md' && posLbl) {
+            html += `<div class="flex flex-col items-center gap-0.5 shrink-0">${makeBtn('main', idx, String(n), game.mainBallClass, delay)}<span class="text-xs text-[var(--muted-foreground)]">${posLbl}</span></div>`;
+          } else {
+            html += makeBtn('main', idx, String(n), game.mainBallClass, delay);
+          }
+        });
+        html += '</div>';
+        return html;
+      }
+
+      let html = '<div class="flex items-center flex-wrap gap-1.5">';
+      main.forEach((n, idx) => {
+        const delay = animate ? `style="animation-delay:${idx * 35}ms"` : '';
+        html += makeBtn('main', idx, pad2(n), game.mainBallClass, delay);
+      });
+      html += `<span class="w-px h-5 bg-[var(--border)] mx-0.5 shrink-0"></span>`;
+      spec.forEach((n, idx) => {
+        const delay = animate ? `style="animation-delay:${(main.length + idx) * 35}ms"` : '';
+        html += makeBtn('spec', idx, pad2(n), game.specBallClass, delay);
+      });
+      html += '</div>';
+      return html;
+    }
+
     // =========================================================================
     // 5. NAVIGATION & TOP HEADER UPDATES
     // =========================================================================
@@ -2031,6 +2284,9 @@
       state.trendPos = 'all';
       state.lockedMain = [];
       state.excludedMain = [];
+      if (state.draft && state.draft.gameId !== gameId) state.draft = null;
+      state.expandedTicketId = null;
+      state.animateLatestCount = 0;
       const isPos = GAMES[gameId].type === 'positional';
       const validShapes = isPos
         ? ['odd', 'size', 'pattern', 'mod', 'tail', 'span']
@@ -3082,9 +3338,173 @@
 
     function setStatsShape(s) { state.statsShape = s; renderStats(); }
 
+    function renderDiagnosticsPanel(feat, game, winLen, expanded = false) {
+      const a = feat.ana;
+      const isPos = game.type === 'positional';
+      const coreLine = isPos
+        ? `和值 ${a.sum} (尾${a.sumTail}, z=${a.zSum >= 0 ? '+' : ''}${a.zSum.toFixed(2)} · <span class="${feat.sumBandCls}">${feat.sumBandShort}</span>) · ${a.patternLabel} · 奇偶 ${a.odd}:${a.even} · 大小 ${a.big}:${a.small} · 跨度 ${a.span}`
+        : `和值 ${a.sum} (z=${a.zSum >= 0 ? '+' : ''}${a.zSum.toFixed(2)} · <span class="${feat.sumBandCls}">${feat.sumBandShort}</span>) · 奇偶 ${a.odd}:${a.even} · 大小 ${a.big}:${a.small} · 跨度 ${a.span} · AC ${a.ac}`;
+      const structLine = isPos
+        ? `012路 ${a.mod012.join(':')} · 连号 ${a.consecutivePairs}对 · 上期同位重号 ${a.repeatCount}位`
+        : `三区 ${a.zones.join(':')} · 012路 ${a.mod012.join(':')} · 连号 ${a.consecutivePairs}对 · 上期重号 ${a.repeatCount}个`;
+
+      let detailHtml = '';
+      if (expanded) {
+        const overlapText = feat.maxOverlap
+          ? (isPos
+              ? `最高重合 ${feat.maxOverlap.mainHits}位按位 (组选${feat.maxOverlap.specHits}字) · 第${feat.maxOverlap.issue}期`
+              : `最高重合 ${feat.maxOverlap.mainHits}+${feat.maxOverlap.specHits} · 第${feat.maxOverlap.issue}期`)
+          : '暂无历史样本';
+        const matchTag = feat.exactMatchIssue
+          ? `<span class="text-[var(--warning)] font-semibold">历史第 ${feat.exactMatchIssue} 期曾完全开出</span>`
+          : `近${feat.historyCount}期无完全重复 (${isPos ? `≥2位 ${feat.highOverlapCount}次` : `≥3主号 ${feat.highOverlapCount}次`})`;
+
+        const chips = feat.ballDetails.map(b => {
+          const tLabel = b.temp === 'hot' ? '热' : (b.temp === 'cold' ? '冷' : '温');
+          const tCls = b.temp === 'hot' ? 'text-[var(--error)] font-semibold' : (b.temp === 'cold' ? 'text-[var(--link)] font-semibold' : 'text-[var(--muted-foreground)]');
+          const head = isPos ? `${b.label}${b.text}` : (b.zone === 'spec' ? `${game.specLabel}${b.text}` : b.text);
+          return `<span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs tabular-nums">${head} · 遗${b.omission} <span class="${tCls}">${tLabel}</span></span>`;
+        }).join('');
+
+        detailHtml = `
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 tabular-nums">
+              <span class="font-semibold">近${winLen}期体检：热${feat.hotCount} / 温${feat.warmCount} / 冷${feat.coldCount} · 均遗漏 ${feat.avgMainOmission.toFixed(1)}期</span>
+              <span class="text-[var(--muted-foreground)]">${overlapText}</span>
+            </div>
+            <div class="text-[var(--muted-foreground)] tabular-nums">${matchTag}</div>
+            <div class="flex flex-wrap gap-1.5">${chips}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-1.5">
+          <div class="text-xs text-[var(--muted-foreground)] tabular-nums leading-relaxed space-y-0.5">
+            <div>${coreLine}</div>
+            <div>${structLine}</div>
+          </div>
+          ${detailHtml}
+        </div>
+      `;
+    }
+
+    function renderDraftCard(game, winDraws, allDraws) {
+      const draft = state.draft;
+      if (!draft || draft.gameId !== game.id) return '';
+      const isPos = game.type === 'positional';
+      const curFeat = evaluateTicketFeatures(draft.main, draft.spec, game, winDraws, allDraws);
+      const originFeat = draft.mode === 'edit'
+        ? evaluateTicketFeatures(draft.originMain, draft.originSpec, game, winDraws, allDraws)
+        : null;
+      const diffs = originFeat ? formatFeatureDiff(originFeat, curFeat, game) : [];
+
+      let slotDesc = '';
+      if (isPos) {
+        const pLbl = (game.posLabels && game.posLabels[draft.activeIndex]) || `位${draft.activeIndex + 1}`;
+        slotDesc = `正在修改：${pLbl} (当前 ${draft.main[draft.activeIndex]})，点数字直换并自动跳至下一位`;
+      } else if (draft.activeZone === 'spec') {
+        slotDesc = `正在修改：${game.specLabel} 第${draft.activeIndex + 1}球 (当前 ${pad2(draft.spec[draft.activeIndex])})，点选下方号码直换`;
+      } else {
+        slotDesc = `正在修改：${game.mainLabel} 第${draft.activeIndex + 1}球 (当前 ${pad2(draft.main[draft.activeIndex])})，点选下方号码直换`;
+      }
+
+      let pickerHtml = '';
+      if (isPos) {
+        const curVal = draft.main[draft.activeIndex];
+        pickerHtml = `
+          <div class="grid grid-cols-5 gap-1.5">
+            ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => {
+              const isCur = n === curVal;
+              const cls = isCur
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-bold'
+                : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] cursor-pointer';
+              return `<button type="button" onclick="pickDraftNumber(${n})" class="min-h-[36px] rounded-md border text-xs tabular-nums ${cls}">${n}</button>`;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const isSpec = draft.activeZone === 'spec';
+        const targetArr = isSpec ? draft.spec : draft.main;
+        const maxVal = isSpec ? game.specMax : game.mainMax;
+        const curVal = targetArr[draft.activeIndex];
+        const otherSet = new Set(targetArr.filter((_, idx) => idx !== draft.activeIndex));
+        const gridCols = isSpec ? (game.specMax <= 12 ? 'grid-cols-6' : 'grid-cols-4') : 'grid-cols-7';
+
+        pickerHtml = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium text-[var(--muted-foreground)]">${isSpec ? game.specLabel : game.mainLabel}选号盘 (01-${pad2(maxVal)})</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="selectDraftSlot('main', 0)" class="min-h-[28px] px-2 rounded-md border text-xs font-semibold ${!isSpec ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.mainLabel}</button>
+                <button type="button" onclick="selectDraftSlot('spec', 0)" class="min-h-[28px] px-2 rounded-md border text-xs font-semibold ${isSpec ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'}">${game.specLabel}</button>
+              </div>
+            </div>
+            <div class="grid ${gridCols} gap-1">
+              ${Array.from({ length: maxVal }, (_, i) => i + 1).map(n => {
+                const isCur = n === curVal;
+                const isTaken = otherSet.has(n);
+                const cls = isCur
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-bold'
+                  : isTaken
+                    ? 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] opacity-50'
+                    : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] cursor-pointer';
+                return `<button type="button" ${isTaken ? 'disabled' : ''} onclick="pickDraftNumber(${n})" class="min-h-[34px] rounded-md border text-xs tabular-nums ${cls}">${pad2(n)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const draftTitle = draft.mode === 'edit'
+        ? `改号草稿 · 源自${draft.sourceStratName}`
+        : `自选号体检草稿 · ${game.shortName}`;
+
+      return `
+        <div id="combo-draft-card" class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--primary)] ring-2 ring-[var(--primary)] space-y-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-[var(--primary)]">${draftTitle}</span>
+            <button type="button" onclick="cancelDraft()" class="min-h-[28px] px-2.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)]">取消</button>
+          </div>
+
+          <div class="space-y-1.5">
+            ${renderInteractiveBallsRow(draft.main, draft.spec, game, {
+              size: 'md',
+              mode: 'draft',
+              activeZone: draft.activeZone,
+              activeIndex: draft.activeIndex
+            })}
+            <div class="text-xs text-[var(--muted-foreground)]">${slotDesc}</div>
+          </div>
+
+          ${pickerHtml}
+
+          ${diffs.length ? `
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs tabular-nums leading-relaxed">
+              <span class="font-semibold text-[var(--primary)]">特征变动：</span>
+              <span class="text-[var(--foreground)]">${diffs.join(' · ')}</span>
+            </div>
+          ` : ''}
+
+          ${renderDiagnosticsPanel(curFeat, game, winDraws.length, true)}
+
+          <div class="flex gap-2">
+            <button id="btn-save-draft" type="button" onclick="saveDraftAsNewCard()" class="flex-1 min-h-[40px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold active:opacity-90">
+              保存为新卡片
+            </button>
+            ${draft.mode === 'edit'
+              ? `<button type="button" onclick="resetDraft()" class="min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)]">还原草稿</button>`
+              : `<button type="button" onclick="rerollCustomDraft()" class="min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)]">换一注随机</button>`}
+            <button type="button" onclick="cancelDraft()" class="min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)]">取消</button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderModel() {
       const game = GAMES[state.gameId];
       const isPos = game.type === 'positional';
+      const allDraws = getAllDraws();
       const winDraws = getWindowDraws();
       const th = theoreticalStats(game);
       if (state.sumMin === null) state.sumMin = Math.round(th.sumMean - th.sumStd);
@@ -3095,6 +3515,9 @@
       const curStrat = STRATEGIES.find(s => s.id === state.strategy) || STRATEGIES[0];
       const bt = state.backtestResult[state.gameId];
       const pickPool = isPos ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : Array.from({ length: game.mainMax }, (_, i) => i + 1);
+      const currentList = state.generatedHistory[game.id] || [];
+      const flashCount = state.animateLatestCount || 0;
+      state.animateLatestCount = 0;
 
       document.getElementById('tab-model').innerHTML = `
         <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
@@ -3170,33 +3593,43 @@
             ` : ''}
           </div>
 
-          <div class="flex gap-2">
-            <button type="button" onclick="handleGenerate()" class="flex-1 min-h-[46px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold transition-opacity active:opacity-90">
-              生成统计推演样本 (${state.genCount}注)
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="handleGenerate()" class="flex-1 min-h-[46px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold transition-opacity active:opacity-90 whitespace-nowrap">
+              生成推演 (${state.genCount}注)
             </button>
-            ${state.generatedHistory.length ? `
-              <button type="button" onclick="clearGenerated()" class="min-h-[46px] px-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)]">清空</button>
+            <button id="btn-custom-draft" type="button" onclick="openCustomDraft()" class="min-h-[46px] px-3 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-bold whitespace-nowrap">
+              自选号体检
+            </button>
+            ${currentList.length ? `
+              <button type="button" onclick="clearGenerated()" class="min-h-[46px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] whitespace-nowrap">清空</button>
             ` : ''}
           </div>
         </div>
 
-        ${state.generatedHistory.length ? `
-          <div class="space-y-2">
-            ${state.generatedHistory.map((item, idx) => {
-              const itemGame = GAMES[item.gameId];
-              const itemPos = itemGame.type === 'positional';
+        ${renderDraftCard(game, winDraws, allDraws)}
+
+        ${currentList.length ? `
+          <div id="generated-list" class="space-y-2">
+            <div class="flex items-center justify-between px-1 text-xs text-[var(--muted-foreground)]">
+              <span>${game.shortName}分析方案 (${currentList.length}条 · 点击任意球可微调)</span>
+            </div>
+            ${currentList.map((item, idx) => {
+              const itemGame = GAMES[item.gameId] || game;
+              const feat = evaluateTicketFeatures(item.main, item.spec, itemGame, winDraws, allDraws);
+              const isExpanded = state.expandedTicketId === item.id;
               return `
                 <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
-                  <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-semibold">${item.gameName} · ${item.stratName}</span>
-                    <button type="button" onclick="copyGenerated(${idx})" class="min-h-[28px] px-2.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--link)] font-medium">复制</button>
+                  <div class="flex items-center justify-between gap-2 text-xs min-w-0">
+                    <span class="font-semibold truncate">${item.stratName}${item.originStratName ? ` · 源自${item.originStratName}` : ''}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="startEditGenerated('${item.id}', 'main', 0)" class="min-h-[28px] px-2 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-medium">改号</button>
+                      <button type="button" onclick="toggleTicketDetail('${item.id}')" class="min-h-[28px] px-2 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-medium">${isExpanded ? '收起' : '体检'}</button>
+                      <button type="button" onclick="copyGenerated('${item.id}')" class="min-h-[28px] px-2 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--link)] font-medium">复制</button>
+                      <button type="button" onclick="deleteGenerated('${item.id}')" aria-label="删除" class="min-h-[28px] px-2 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] font-medium">×</button>
+                    </div>
                   </div>
-                  <div>${renderBallsRow(item.main, item.spec, itemGame, 'sm', idx < state.genCount)}</div>
-                  <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
-                    ${itemPos
-                      ? `和值 ${item.ana.sum} (尾${item.ana.sumTail}, z=${item.ana.zSum >= 0 ? '+' : ''}${item.ana.zSum.toFixed(2)}) · ${item.ana.patternLabel} · 奇偶 ${item.ana.odd}:${item.ana.even} · 大小 ${item.ana.big}:${item.ana.small} · 跨度 ${item.ana.span}`
-                      : `和值 ${item.ana.sum} (z=${item.ana.zSum >= 0 ? '+' : ''}${item.ana.zSum.toFixed(2)}) · 奇偶 ${item.ana.odd}:${item.ana.even} · 大小 ${item.ana.big}:${item.ana.small} · 跨度 ${item.ana.span} · AC ${item.ana.ac}`}
-                  </div>
+                  <div>${renderInteractiveBallsRow(item.main, item.spec, itemGame, { size: 'sm', animate: idx < flashCount, mode: 'card', ticketId: item.id })}</div>
+                  ${renderDiagnosticsPanel(feat, itemGame, winDraws.length, isExpanded)}
                 </div>
               `;
             }).join('')}
@@ -3333,14 +3766,176 @@
       if (sumEl) sumEl.textContent = `进阶约束与胆杀设置 (和值 ${state.sumMin}-${state.sumMax} · ${state.genCount}注)`;
     }
 
-    function copyGenerated(idx) {
-      const item = state.generatedHistory[idx];
+    function copyGenerated(id) {
+      const list = state.generatedHistory[state.gameId] || [];
+      const item = list.find(it => it.id === id);
       if (!item) return;
       const itemGame = GAMES[item.gameId] || GAMES[state.gameId];
+      const feat = evaluateTicketFeatures(item.main, item.spec, itemGame, getWindowDraws(itemGame.id), getAllDraws(itemGame.id));
+      const a = feat.ana;
+      const srcTag = item.originStratName ? `${item.stratName}·源自${item.originStratName}` : item.stratName;
       const payload = itemGame.type === 'positional'
-        ? `${item.gameName} [${item.stratName}] ${item.main.map(n => formatBallNum(n, itemGame)).join(' ')} (${item.ana.patternLabel} 和值${item.ana.sum}/尾${item.ana.sumTail} 奇偶${item.ana.odd}:${item.ana.even} 跨度${item.ana.span})`
-        : `${item.gameName} [${item.stratName}] ${item.main.map(pad2).join(' ')} + ${item.spec.map(pad2).join(' ')} (和值${item.ana.sum} 奇偶${item.ana.odd}:${item.ana.even} 跨度${item.ana.span} AC${item.ana.ac})`;
+        ? `${item.gameName} [${srcTag}] ${item.main.map(n => formatBallNum(n, itemGame)).join(' ')} (${a.patternLabel} 和值${a.sum}/尾${a.sumTail} 奇偶${a.odd}:${a.even} 大小${a.big}:${a.small} 跨度${a.span} 012路${a.mod012.join(':')})`
+        : `${item.gameName} [${srcTag}] ${item.main.map(pad2).join(' ')} + ${item.spec.map(pad2).join(' ')} (和值${a.sum} 奇偶${a.odd}:${a.even} 大小${a.big}:${a.small} 三区${a.zones.join(':')} 跨度${a.span} AC${a.ac})`;
       copyText(payload);
+    }
+
+    function openCustomDraft() {
+      const game = GAMES[state.gameId];
+      const combo = game.type === 'positional'
+        ? { main: uniformPositionalSample(game.mainCount, [], [], false), spec: [] }
+        : { main: uniformSample(game.mainMax, game.mainCount, [], [], false), spec: uniformSample(game.specMax, game.specCount, [], [], false) };
+      state.draft = {
+        mode: 'custom',
+        gameId: game.id,
+        sourceId: null,
+        sourceStratName: '',
+        originMain: [...combo.main],
+        originSpec: [...combo.spec],
+        main: [...combo.main],
+        spec: [...combo.spec],
+        activeZone: 'main',
+        activeIndex: 0
+      };
+      renderModel();
+      requestAnimationFrame(() => {
+        const el = document.getElementById('combo-draft-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function startEditGenerated(id, zone = 'main', idx = 0) {
+      const game = GAMES[state.gameId];
+      const list = state.generatedHistory[game.id] || [];
+      const item = list.find(it => it.id === id);
+      if (!item) return;
+      const safeZone = game.type === 'positional' ? 'main' : (zone === 'spec' && item.spec.length ? 'spec' : 'main');
+      const arrLen = safeZone === 'spec' ? item.spec.length : item.main.length;
+      const safeIdx = Math.max(0, Math.min(arrLen - 1, Number(idx) || 0));
+      state.draft = {
+        mode: 'edit',
+        gameId: game.id,
+        sourceId: item.id,
+        sourceStratName: item.originStratName || item.stratName,
+        originMain: [...item.main],
+        originSpec: [...item.spec],
+        main: [...item.main],
+        spec: [...item.spec],
+        activeZone: safeZone,
+        activeIndex: safeIdx
+      };
+      renderModel();
+      requestAnimationFrame(() => {
+        const el = document.getElementById('combo-draft-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function selectDraftSlot(zone, idx) {
+      const draft = state.draft;
+      if (!draft || draft.gameId !== state.gameId) return;
+      const game = GAMES[draft.gameId];
+      const safeZone = game.type === 'positional' ? 'main' : (zone === 'spec' && draft.spec.length ? 'spec' : 'main');
+      const arrLen = safeZone === 'spec' ? draft.spec.length : draft.main.length;
+      draft.activeZone = safeZone;
+      draft.activeIndex = Math.max(0, Math.min(arrLen - 1, Number(idx) || 0));
+      renderModel();
+    }
+
+    function pickDraftNumber(num) {
+      const draft = state.draft;
+      if (!draft || draft.gameId !== state.gameId) return;
+      const game = GAMES[draft.gameId];
+      const n = Number(num);
+      if (game.type === 'positional') {
+        if (!Number.isInteger(n) || n < 0 || n > 9) return;
+        draft.main[draft.activeIndex] = n;
+        draft.activeIndex = (draft.activeIndex + 1) % game.mainCount;
+        renderModel();
+        return;
+      }
+      const isSpec = draft.activeZone === 'spec';
+      const maxVal = isSpec ? game.specMax : game.mainMax;
+      if (!Number.isInteger(n) || n < 1 || n > maxVal) return;
+      const target = isSpec ? draft.spec : draft.main;
+      if (target.some((v, idx) => idx !== draft.activeIndex && v === n)) {
+        showToast('同区不可选择重复号码');
+        return;
+      }
+      target[draft.activeIndex] = n;
+      target.sort((a, b) => a - b);
+      draft.activeIndex = target.indexOf(n);
+      renderModel();
+    }
+
+    function resetDraft() {
+      const draft = state.draft;
+      if (!draft) return;
+      draft.main = [...draft.originMain];
+      draft.spec = [...draft.originSpec];
+      draft.activeZone = 'main';
+      draft.activeIndex = 0;
+      renderModel();
+      showToast('已还原草稿号码');
+    }
+
+    function rerollCustomDraft() {
+      const draft = state.draft;
+      if (!draft || draft.gameId !== state.gameId) return;
+      const game = GAMES[draft.gameId];
+      const combo = game.type === 'positional'
+        ? { main: uniformPositionalSample(game.mainCount, [], [], false), spec: [] }
+        : { main: uniformSample(game.mainMax, game.mainCount, [], [], false), spec: uniformSample(game.specMax, game.specCount, [], [], false) };
+      draft.originMain = [...combo.main];
+      draft.originSpec = [...combo.spec];
+      draft.main = [...combo.main];
+      draft.spec = [...combo.spec];
+      draft.activeZone = 'main';
+      draft.activeIndex = 0;
+      renderModel();
+    }
+
+    function saveDraftAsNewCard() {
+      const draft = state.draft;
+      if (!draft || draft.gameId !== state.gameId) return;
+      const game = GAMES[draft.gameId];
+      const newItem = {
+        id: makeTicketId(),
+        gameId: game.id,
+        gameName: game.shortName,
+        stratName: draft.mode === 'edit' ? '手调微调' : '自选体检',
+        originStratName: draft.mode === 'edit' ? draft.sourceStratName : '',
+        main: [...draft.main],
+        spec: [...draft.spec],
+        createdAt: Date.now()
+      };
+      const existing = state.generatedHistory[game.id] || [];
+      state.generatedHistory[game.id] = [newItem, ...existing].slice(0, 20);
+      saveGeneratedHistory();
+      state.draft = null;
+      state.expandedTicketId = newItem.id;
+      state.animateLatestCount = 1;
+      renderModel();
+      showToast(draft.mode === 'edit' ? '已保存为新卡片（原卡片已保留）' : '已保存自选体检方案');
+    }
+
+    function cancelDraft() {
+      state.draft = null;
+      renderModel();
+    }
+
+    function toggleTicketDetail(id) {
+      state.expandedTicketId = state.expandedTicketId === id ? null : id;
+      renderModel();
+    }
+
+    function deleteGenerated(id) {
+      const gid = state.gameId;
+      state.generatedHistory[gid] = (state.generatedHistory[gid] || []).filter(it => it.id !== id);
+      if (state.expandedTicketId === id) state.expandedTicketId = null;
+      saveGeneratedHistory();
+      renderModel();
+      showToast('已删除该条方案');
     }
 
     function cycleBallConstraint(num) {
@@ -3387,14 +3982,30 @@
           sumMin: state.sumMin,
           sumMax: state.sumMax
         });
-        const ana = analyzeDraw({ main: res.main, spec: res.spec }, winDraws[winDraws.length - 1], game);
-        newItems.push({ gameId: game.id, gameName: game.shortName, stratName: stratObj.name, main: res.main, spec: res.spec, ana });
+        newItems.push({
+          id: makeTicketId(),
+          gameId: game.id,
+          gameName: game.shortName,
+          stratName: stratObj.name,
+          originStratName: '',
+          main: res.main,
+          spec: res.spec,
+          createdAt: Date.now()
+        });
       }
-      state.generatedHistory = [...newItems, ...state.generatedHistory].slice(0, 12);
+      const existing = state.generatedHistory[game.id] || [];
+      state.generatedHistory[game.id] = [...newItems, ...existing].slice(0, 20);
+      state.animateLatestCount = newItems.length;
+      saveGeneratedHistory();
       renderModel();
     }
 
-    function clearGenerated() { state.generatedHistory = []; renderModel(); }
+    function clearGenerated() {
+      state.generatedHistory[state.gameId] = [];
+      state.expandedTicketId = null;
+      saveGeneratedHistory();
+      renderModel();
+    }
 
     function handleBacktest() {
       const game = GAMES[state.gameId];
@@ -3898,6 +4509,7 @@
 
     initTheme();
     loadCustomAdds();
+    loadGeneratedHistory();
     loadSyncConfig();
     const initTh = theoreticalStats(GAMES[state.gameId]);
     state.sumMin = Math.round(initTh.sumMean - initTh.sumStd);
