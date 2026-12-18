@@ -1738,6 +1738,7 @@
       dataMode: 'official',
       syncApiUrl: '',
       isSyncing: false,
+      syncProgress: '',
       lastSyncStatus: '',
       syncNotice: '',
       simData: { dlt: null, ssq: null, p3: null, p5: null },
@@ -2258,7 +2259,7 @@
 
       const syncIcon = document.getElementById('sync-icon');
       const syncLabel = document.getElementById('sync-label');
-      if (syncLabel) syncLabel.textContent = state.isSyncing ? '同步中...' : '在线更新';
+      if (syncLabel) syncLabel.textContent = state.isSyncing ? (state.syncProgress || '同步中...') : '在线更新';
       if (syncIcon) {
         if (state.isSyncing) syncIcon.classList.add('animate-spin');
         else syncIcon.classList.remove('animate-spin');
@@ -3697,7 +3698,7 @@
                 ${state.syncNotice ? `
                   <div class="text-[var(--warning)] leading-relaxed">${state.syncNotice}</div>
                 ` : ''}
-                <input id="inp-sync-url" type="text" value="${(state.syncApiUrl || '').replace(/"/g, '&quot;')}" placeholder="填入 Worker 或局域网服务地址 (留空默认同源 /api/latest)" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs" />
+                <input id="inp-sync-url" type="text" value="${(state.syncApiUrl || '').replace(/"/g, '&quot;')}" placeholder="可选：自建 Worker 或代理地址 (GitHub Pages 留空默认直连实时源)" class="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs" />
                 <div class="flex gap-2">
                   <button type="button" onclick="saveSyncUrlAndSync()" class="flex-1 min-h-[36px] rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">保存并立即同步</button>
                   <button type="button" onclick="clearSyncUrl()" class="min-h-[36px] px-3 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)]">重置地址</button>
@@ -4079,47 +4080,182 @@
       showToast('已还原内置 2026 官方数据');
     }
 
-    async function syncLatestOnline() {
-      if (state.isSyncing) return;
-      const endpoint = resolveSyncEndpoint();
-      if (!endpoint) {
-        state.syncNotice = '当前为本地文件打开，请填写 Cloudflare Worker 或局域网服务地址后保存同步，或直接使用下方「智能粘贴识别」。';
-        jumpToDataLab();
-        showToast('请先配置同步接口或使用智能粘贴');
-        return;
+    const DIRECT_SYNC_BASE = 'https://api.huiniao.top/interface/home/lotteryHistory';
+    const HUINIAO_TYPE_MAP = { dlt: 'dlt', ssq: 'ssq', p3: 'pls', p5: 'plw' };
+
+    function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function parseHuiniaoDraws(json, gameId) {
+      if (!json || Number(json.code) !== 1) {
+        const err = new Error(json?.info || `接口返回异常 (${json?.code ?? 'unknown'})`);
+        err.rateLimited = Number(json?.code) === 401;
+        throw err;
+      }
+      const list = Array.isArray(json.data?.data?.list) ? json.data.data.list : [];
+      const items = [...list];
+      if (json.data?.last && typeof json.data.last === 'object') items.unshift(json.data.last);
+      const raw = [];
+      for (const it of items) {
+        if (!it) continue;
+        const issue = String(it.code || '').trim();
+        const date = String(it.day || it.open_time || '').slice(0, 10);
+        if (!/^\d{5,8}$/.test(issue) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+        if (gameId === 'dlt') {
+          raw.push({
+            issue,
+            date,
+            main: [it.one, it.two, it.three, it.four, it.five].map(Number),
+            spec: [it.six, it.seven].map(Number)
+          });
+        } else if (gameId === 'ssq') {
+          raw.push({
+            issue,
+            date,
+            main: [it.one, it.two, it.three, it.four, it.five, it.six].map(Number),
+            spec: [it.seven].map(Number)
+          });
+        } else if (gameId === 'p3') {
+          raw.push({
+            issue,
+            date,
+            main: [it.one, it.two, it.three].map(Number),
+            spec: []
+          });
+        } else if (gameId === 'p5') {
+          raw.push({
+            issue,
+            date,
+            main: [it.one, it.two, it.three, it.four, it.five].map(Number),
+            spec: []
+          });
+        }
+      }
+      if (!raw.length) throw new Error(`${gameId} 返回有效数据为空`);
+      return raw;
+    }
+
+    async function fetchDirectCorsAll(onProgress) {
+      const order = [state.gameId, ...['dlt', 'ssq', 'p3', 'p5'].filter(g => g !== state.gameId)];
+      const payload = { ok: true, updatedAt: new Date().toISOString(), sources: {}, dlt: [], ssq: [], p3: [], p5: [] };
+      const syncedGames = [];
+      const failedGames = [];
+      const errors = [];
+
+      const fetchSingle = async gid => {
+        const htype = HUINIAO_TYPE_MAP[gid];
+        const url = `${DIRECT_SYNC_BASE}?type=${htype}&page=1&limit=30&_t=${Date.now()}`;
+        const reqAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const reqTimer = reqAc ? setTimeout(() => reqAc.abort(), 7000) : null;
+        try {
+          const res = await fetch(url, reqAc ? { signal: reqAc.signal } : {});
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          return parseHuiniaoDraws(json, gid);
+        } finally {
+          if (reqTimer) clearTimeout(reqTimer);
+        }
+      };
+
+      for (let i = 0; i < order.length; i++) {
+        const gid = order[i];
+        let parsed = null;
+        try {
+          parsed = await fetchSingle(gid);
+        } catch (err) {
+          if (err && err.rateLimited) {
+            await sleepMs(1600);
+            try {
+              parsed = await fetchSingle(gid);
+            } catch (retryErr) {
+              errors.push(`${gid}: ${retryErr?.message || retryErr}`);
+            }
+          } else {
+            errors.push(`${gid}: ${err?.message || err}`);
+          }
+        }
+        if (parsed && parsed.length) {
+          payload[gid] = parsed;
+          payload.sources[gid] = 'huiniao-live';
+          syncedGames.push(gid);
+        } else {
+          failedGames.push(gid);
+        }
+        if (typeof onProgress === 'function') onProgress(i + 1, order.length);
+        if (i < order.length - 1) await sleepMs(700);
       }
 
+      if (syncedGames.length === 0) {
+        throw new Error(errors.join('; ') || '直连实时源失败');
+      }
+      payload.syncedGames = syncedGames;
+      payload.failedGames = failedGames;
+      return payload;
+    }
+
+    async function syncLatestOnline() {
+      if (state.isSyncing) return;
+      const customUrl = (state.syncApiUrl || '').trim();
+      const customEndpoint = customUrl ? resolveSyncEndpoint() : null;
+      const hasHttpOrigin = typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:') && location.origin && location.origin !== 'null';
+      const hostName = hasHttpOrigin ? String(location.hostname || '') : '';
+      const isStaticHost = /\.github\.io$/i.test(hostName);
+
       state.isSyncing = true;
+      state.syncProgress = '';
       state.syncNotice = '';
       updateChrome();
 
-      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ac ? setTimeout(() => ac.abort(), 8000) : null;
-      try {
-        const fetchJsonPayload = async url => {
-          const res = await fetch(url, ac ? { signal: ac.signal } : {});
+      const fetchJsonPayload = async (url, timeoutMs = 8000, useNoStore = false) => {
+        const reqAc = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const reqTimer = reqAc ? setTimeout(() => reqAc.abort(), timeoutMs) : null;
+        const opts = {};
+        if (reqAc) opts.signal = reqAc.signal;
+        if (useNoStore) opts.cache = 'no-store';
+        try {
+          const res = await fetch(url, opts);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const json = await res.json();
           if (!json || !json.ok) throw new Error(json?.error || '返回格式无效');
           return json;
-        };
+        } finally {
+          if (reqTimer) clearTimeout(reqTimer);
+        }
+      };
 
+      try {
         let data = null;
         let usedStaticFallback = false;
-        const customUrl = (state.syncApiUrl || '').trim();
-        if (customUrl) {
-          const sep = endpoint.includes('?') ? '&' : '?';
-          data = await fetchJsonPayload(`${endpoint}${sep}game=all&count=100`);
+
+        if (customEndpoint) {
+          const sep = customEndpoint.includes('?') ? '&' : '?';
+          data = await fetchJsonPayload(`${customEndpoint}${sep}game=all&count=100&_t=${Date.now()}`, 10000, false);
         } else {
-          try {
-            const sep = endpoint.includes('?') ? '&' : '?';
-            data = await fetchJsonPayload(`${endpoint}${sep}game=all&count=100`);
-          } catch (primaryErr) {
+          if (hasHttpOrigin && !isStaticHost) {
             try {
-              data = await fetchJsonPayload(`./data/latest.json?t=${Date.now()}`);
-              usedStaticFallback = true;
-            } catch (fallbackErr) {
-              throw primaryErr;
+              data = await fetchJsonPayload(`/api/latest?game=all&count=100&_t=${Date.now()}`, 4000, true);
+            } catch {}
+          }
+          if (!data) {
+            try {
+              state.syncProgress = '同步 0/4';
+              updateChrome();
+              data = await fetchDirectCorsAll((done, total) => {
+                state.syncProgress = `同步 ${done}/${total}`;
+                updateChrome();
+              });
+            } catch (directErr) {
+              if (hasHttpOrigin) {
+                try {
+                  data = await fetchJsonPayload(`./data/latest.json?t=${Date.now()}`, 5000, true);
+                  usedStaticFallback = true;
+                } catch {
+                  throw directErr;
+                }
+              } else {
+                throw directErr;
+              }
             }
           }
         }
@@ -4131,21 +4267,41 @@
         const totalAdded = rDlt.addedCount + rSsq.addedCount + rP3.addedCount + rP5.addedCount;
         state.dataMode = 'official';
         const nowTime = new Date().toTimeString().slice(0, 5);
-        const srcLabel = usedStaticFallback ? '静态快照' : (data.sources?.dlt || data.sources?.ssq || data.sources?.p3 || data.sources?.p5 || 'online');
-        state.lastSyncStatus = `${nowTime} · ${srcLabel} · 新增${totalAdded}期`;
-        saveSyncConfig();
         state.isSyncing = false;
-        renderAll();
-        showToast(totalAdded > 0
-          ? `同步完成：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue} · 排3 ${rP3.latestIssue} · 排5 ${rP5.latestIssue} (+${totalAdded}期)`
-          : `已是最新：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue} · 排3 ${rP3.latestIssue} · 排5 ${rP5.latestIssue}`);
+        state.syncProgress = '';
+
+        if (usedStaticFallback) {
+          const snapDate = String(data.updatedAt || '').slice(0, 10) || '历史';
+          state.syncNotice = `实时接口暂不可达，已回退读取静态快照（${snapDate}）。若需获取最新开奖，请稍后重试、配置自建 Worker 或使用下方「智能粘贴识别」。`;
+          state.lastSyncStatus = `${nowTime} · 静态快照(${snapDate}) · 新增${totalAdded}期`;
+          saveSyncConfig();
+          renderAll();
+          showToast(totalAdded > 0
+            ? `实时源不可达，已从快照(${snapDate})补齐 +${totalAdded}期`
+            : `实时源暂不可达（快照停留在 ${snapDate}，大乐透${rDlt.latestIssue}/双色球${rSsq.latestIssue}/排3 ${rP3.latestIssue}）`);
+        } else if (Array.isArray(data.failedGames) && data.failedGames.length > 0) {
+          const failedNames = data.failedGames.map(g => GAMES[g]?.shortName || g).join('、');
+          state.syncNotice = `部分彩种实时同步失败（${failedNames}），其余彩种已更新，请稍后再试。`;
+          state.lastSyncStatus = `${nowTime} · 部分实时 · 新增${totalAdded}期`;
+          saveSyncConfig();
+          renderAll();
+          showToast(`部分实时同步完成 (+${totalAdded}期)，未同步：${failedNames}`);
+        } else {
+          const srcLabel = data.sources?.dlt || data.sources?.ssq || data.sources?.p3 || data.sources?.p5 || 'online';
+          state.syncNotice = '';
+          state.lastSyncStatus = `${nowTime} · ${srcLabel} · 新增${totalAdded}期`;
+          saveSyncConfig();
+          renderAll();
+          showToast(totalAdded > 0
+            ? `实时同步完成：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue} · 排3 ${rP3.latestIssue} · 排5 ${rP5.latestIssue} (+${totalAdded}期)`
+            : `实时校验已是最新：大乐透${rDlt.latestIssue} · 双色球${rSsq.latestIssue} · 排3 ${rP3.latestIssue} · 排5 ${rP5.latestIssue}`);
+        }
       } catch (err) {
         state.isSyncing = false;
-        state.syncNotice = `自动联网失败（${err?.message || 'CORS/网络受限'}）。可在下方填入自建同步地址，或直接复制官网/微信开奖公告到「智能粘贴识别」。`;
+        state.syncProgress = '';
+        state.syncNotice = `自动联网失败（${err?.message || 'CORS/网络受限'}）。可稍后重试、填入自建同步地址，或直接复制官网/微信开奖公告到「智能粘贴识别」。`;
         jumpToDataLab();
-        showToast('在线同步未连接，请检查接口或使用粘贴识别');
-      } finally {
-        if (timer) clearTimeout(timer);
+        showToast('在线同步未连接，请稍后重试或使用粘贴识别');
       }
     }
 
