@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
-  <title>数理彩研 v2.1 · 大乐透/双色球/排列3/排列5统计学实验室</title>
+  <title>数理彩研 v2.2 · 大乐透/双色球/排列3/排列5统计学实验室</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
@@ -167,6 +167,7 @@
     .w-full { width: 100%; }
     .min-w-0 { min-width: 0; }
     .max-w-\[480px\] { max-width: 480px; }
+    .max-w-\[350px\] { max-width: 350px; }
     .max-w-\[165px\] { max-width: 165px; }
     .max-w-\[92px\] { max-width: 92px; }
     .w-px { width: 1px; }
@@ -293,6 +294,8 @@
     .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
     .border-\[var\(--primary\)\] { border-color: var(--primary); }
     .border-\[var\(--error\)\] { border-color: var(--error); }
+    .border-\[var\(--warning\)\] { border-color: var(--warning); }
+    .border-\[var\(--success\)\] { border-color: var(--success); }
     .border-transparent { border-color: transparent; }
     .ring-2 { box-shadow: 0 0 0 2px var(--primary); }
     .ring-\[var\(--primary\)\] { box-shadow: 0 0 0 2px var(--primary); }
@@ -374,7 +377,7 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-[15px] font-bold leading-tight truncate">数理彩研 v2.1 · 统计实验室</h1>
+            <h1 class="text-[15px] font-bold leading-tight truncate">数理彩研 v2.2 · 统计实验室</h1>
             <p class="text-xs text-[var(--muted-foreground)] leading-tight truncate">概率分布 · 假设检验 · 样本推演</p>
           </div>
         </div>
@@ -438,7 +441,7 @@
     </main>
 
     <!-- Toast -->
-    <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-20 z-50 px-3.5 py-2 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+    <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-20 z-50 px-3.5 py-2 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 w-full max-w-[350px] text-center"></div>
 
     <!-- Fixed Bottom Navigation -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[var(--card)] border-t border-[var(--border)] nav-safe" aria-label="主导航">
@@ -1534,79 +1537,1174 @@
       return { mainItems, specItems, mainW, specW };
     }
 
+    const POS_PATTERN_OPTIONS = {
+      p3: [
+        { id: 'group6', label: '组六' },
+        { id: 'group3', label: '组三' },
+        { id: 'leopard', label: '豹子' }
+      ],
+      p5: [
+        { id: 'all_diff', label: '全异' },
+        { id: 'one_pair', label: '一对' },
+        { id: 'two_pair', label: '两对' },
+        { id: 'three_kind', label: '三条' },
+        { id: 'high_dup', label: '葫芦/炸弹+' }
+      ]
+    };
+
+    const CONSTRAINT_LABELS = {
+      sum: '和值区间',
+      odd: '奇偶比',
+      big: '大小比',
+      span: '跨度区间',
+      consecutive: '连号控制',
+      repeat: '上期重号',
+      ac: 'AC值区间',
+      zone: '三区分布',
+      pattern: '号码形态',
+      sumTail: '和尾限制',
+      mod012: '012路分布',
+      history: '排重历史',
+      lock: '定胆设置',
+      exclude: '杀号设置'
+    };
+
+    function getGameBounds(game) {
+      const isPos = game.type === 'positional';
+      const k = game.mainCount;
+      return {
+        sumMinBound: isPos ? 0 : (k * (k + 1)) / 2,
+        sumMaxBound: isPos ? 9 * k : k * game.mainMax - (k * (k - 1)) / 2,
+        spanMinBound: isPos ? 0 : k - 1,
+        spanMaxBound: isPos ? 9 : game.mainMax - 1,
+        acMinBound: 0,
+        acMaxBound: isPos ? 0 : (game.acRange ? game.acRange[1] : 10)
+      };
+    }
+
+    function createDefaultConstraints(gameId) {
+      const game = GAMES[gameId] || GAMES.dlt;
+      const b = getGameBounds(game);
+      return {
+        sumEnabled: false,
+        sumMin: b.sumMinBound,
+        sumMax: b.sumMaxBound,
+        oddCounts: [],
+        bigCounts: [],
+        spanEnabled: false,
+        spanMin: b.spanMinBound,
+        spanMax: b.spanMaxBound,
+        consecutiveMode: 'any',
+        repeatCounts: [],
+        acEnabled: false,
+        acMin: b.acMinBound,
+        acMax: b.acMaxBound,
+        zoneMode: 'any',
+        patterns: [],
+        sumTails: [],
+        mod012Mode: 'any',
+        mod012Counts: { 0: [], 1: [], 2: [] },
+        excludeHistoricalExact: false,
+        lockedMain: [],
+        excludedMain: []
+      };
+    }
+
+    function sanitizeConstraints(raw, gameId) {
+      const game = GAMES[gameId] || GAMES.dlt;
+      const isPos = game.type === 'positional';
+      const k = game.mainCount;
+      const b = getGameBounds(game);
+      const def = createDefaultConstraints(gameId);
+      if (!raw || typeof raw !== 'object') return def;
+
+      const clampInt = (v, lo, hi, fallback) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.round(n))) : fallback;
+      };
+      const uniqIntArr = (arr, lo, hi) => {
+        if (!Array.isArray(arr)) return [];
+        const s = new Set();
+        for (const v of arr) {
+          const n = Number(v);
+          if (Number.isInteger(n) && n >= lo && n <= hi) s.add(n);
+        }
+        return [...s].sort((a, b2) => a - b2);
+      };
+
+      const sumMin = clampInt(raw.sumMin, b.sumMinBound, b.sumMaxBound, def.sumMin);
+      const sumMax = Math.max(sumMin, clampInt(raw.sumMax, b.sumMinBound, b.sumMaxBound, def.sumMax));
+      const spanMin = clampInt(raw.spanMin, b.spanMinBound, b.spanMaxBound, def.spanMin);
+      const spanMax = Math.max(spanMin, clampInt(raw.spanMax, b.spanMinBound, b.spanMaxBound, def.spanMax));
+      const acMin = clampInt(raw.acMin, b.acMinBound, b.acMaxBound, def.acMin);
+      const acMax = Math.max(acMin, clampInt(raw.acMax, b.acMinBound, b.acMaxBound, def.acMax));
+
+      const minBall = isPos ? 0 : 1;
+      const maxBall = isPos ? 9 : game.mainMax;
+      let lockedMain = [];
+      if (Array.isArray(raw.lockedMain)) {
+        for (const v of raw.lockedMain) {
+          const n = Number(v);
+          if (!Number.isInteger(n) || n < minBall || n > maxBall) continue;
+          if (!isPos && lockedMain.includes(n)) continue;
+          if (lockedMain.length < k - 1) lockedMain.push(n);
+        }
+      }
+      if (!isPos) lockedMain.sort((a, b2) => a - b2);
+
+      const lockSet = new Set(lockedMain);
+      const excludedMain = uniqIntArr(raw.excludedMain, minBall, maxBall).filter(n => !lockSet.has(n));
+
+      const validPatIds = new Set(((POS_PATTERN_OPTIONS[gameId] || []).map(p => p.id)));
+      const patterns = isPos && Array.isArray(raw.patterns)
+        ? [...new Set(raw.patterns.filter(p => validPatIds.has(p)))]
+        : [];
+
+      const rawMod = raw.mod012Counts && typeof raw.mod012Counts === 'object' ? raw.mod012Counts : {};
+      const mod012Counts = {
+        0: uniqIntArr(rawMod[0], 0, k),
+        1: uniqIntArr(rawMod[1], 0, k),
+        2: uniqIntArr(rawMod[2], 0, k)
+      };
+
+      return {
+        sumEnabled: !!raw.sumEnabled,
+        sumMin,
+        sumMax,
+        oddCounts: uniqIntArr(raw.oddCounts, 0, k),
+        bigCounts: uniqIntArr(raw.bigCounts, 0, k),
+        spanEnabled: !!raw.spanEnabled,
+        spanMin,
+        spanMax,
+        consecutiveMode: ['any', 'has', 'none'].includes(raw.consecutiveMode) ? raw.consecutiveMode : 'any',
+        repeatCounts: uniqIntArr(raw.repeatCounts, 0, k),
+        acEnabled: !isPos && !!raw.acEnabled,
+        acMin,
+        acMax,
+        zoneMode: !isPos && ['any', 'no_empty', 'max_1_empty'].includes(raw.zoneMode) ? raw.zoneMode : 'any',
+        patterns,
+        sumTails: isPos ? uniqIntArr(raw.sumTails, 0, 9) : [],
+        mod012Mode: ['any', 'all_present', 'custom'].includes(raw.mod012Mode) ? raw.mod012Mode : 'any',
+        mod012Counts,
+        excludeHistoricalExact: !!raw.excludeHistoricalExact,
+        lockedMain,
+        excludedMain
+      };
+    }
+
+    function createBalancedPresetConstraints(gameId, preserveBallLocks = null) {
+      const game = GAMES[gameId] || GAMES.dlt;
+      const th = theoreticalStats(game);
+      const b = getGameBounds(game);
+      const c = createDefaultConstraints(gameId);
+      c.sumEnabled = true;
+      c.sumMin = Math.max(b.sumMinBound, Math.round(th.sumMean - th.sumStd));
+      c.sumMax = Math.min(b.sumMaxBound, Math.round(th.sumMean + th.sumStd));
+      c.excludeHistoricalExact = true;
+
+      if (gameId === 'dlt') {
+        c.oddCounts = [2, 3];
+        c.bigCounts = [2, 3];
+        c.spanEnabled = true;
+        c.spanMin = 16;
+        c.spanMax = 32;
+        c.acEnabled = true;
+        c.acMin = 4;
+        c.acMax = 6;
+        c.zoneMode = 'no_empty';
+        c.mod012Mode = 'all_present';
+      } else if (gameId === 'ssq') {
+        c.oddCounts = [2, 3, 4];
+        c.bigCounts = [2, 3, 4];
+        c.spanEnabled = true;
+        c.spanMin = 18;
+        c.spanMax = 31;
+        c.acEnabled = true;
+        c.acMin = 6;
+        c.acMax = 10;
+        c.zoneMode = 'no_empty';
+        c.mod012Mode = 'all_present';
+      } else if (gameId === 'p3') {
+        c.oddCounts = [1, 2];
+        c.bigCounts = [1, 2];
+        c.spanEnabled = true;
+        c.spanMin = 3;
+        c.spanMax = 8;
+        c.patterns = ['group6', 'group3'];
+        c.mod012Mode = 'any';
+      } else if (gameId === 'p5') {
+        c.oddCounts = [2, 3];
+        c.bigCounts = [2, 3];
+        c.spanEnabled = true;
+        c.spanMin = 4;
+        c.spanMax = 9;
+        c.patterns = ['all_diff', 'one_pair', 'two_pair', 'three_kind'];
+        c.mod012Mode = 'all_present';
+      }
+
+      if (preserveBallLocks) {
+        c.lockedMain = Array.isArray(preserveBallLocks.lockedMain) ? [...preserveBallLocks.lockedMain] : [];
+        c.excludedMain = Array.isArray(preserveBallLocks.excludedMain) ? [...preserveBallLocks.excludedMain] : [];
+      }
+      return sanitizeConstraints(c, gameId);
+    }
+
+    function buildConstraintContext(allDraws, game) {
+      const safeAll = Array.isArray(allDraws) ? allDraws : [];
+      const prevDraw = safeAll.length ? safeAll[safeAll.length - 1] : null;
+      const exactMainSet = new Set();
+      for (const d of safeAll) {
+        if (d && Array.isArray(d.main) && d.main.length === game.mainCount) {
+          exactMainSet.add(d.main.join(','));
+        }
+      }
+      return { prevDraw, exactMainSet };
+    }
+
+    function isMod012CustomActive(c) {
+      if (!c || c.mod012Mode !== 'custom' || !c.mod012Counts) return false;
+      return (c.mod012Counts[0]?.length > 0) || (c.mod012Counts[1]?.length > 0) || (c.mod012Counts[2]?.length > 0);
+    }
+
+    function countActiveConstraints(c, game) {
+      if (!c || !game) return 0;
+      const isPos = game.type === 'positional';
+      let cnt = 0;
+      if (c.sumEnabled) cnt++;
+      if (c.oddCounts && c.oddCounts.length) cnt++;
+      if (c.bigCounts && c.bigCounts.length) cnt++;
+      if (c.spanEnabled) cnt++;
+      if (c.consecutiveMode && c.consecutiveMode !== 'any') cnt++;
+      if (c.repeatCounts && c.repeatCounts.length) cnt++;
+      if (!isPos && c.acEnabled) cnt++;
+      if (!isPos && c.zoneMode && c.zoneMode !== 'any') cnt++;
+      if (isPos && c.patterns && c.patterns.length) cnt++;
+      if (isPos && c.sumTails && c.sumTails.length) cnt++;
+      if (c.mod012Mode === 'all_present' || isMod012CustomActive(c)) cnt++;
+      if (c.excludeHistoricalExact) cnt++;
+      if (c.lockedMain && c.lockedMain.length) cnt++;
+      if (c.excludedMain && c.excludedMain.length) cnt++;
+      return cnt;
+    }
+
+    function summarizeActiveConstraints(c, game) {
+      if (!c || !game) return [];
+      const isPos = game.type === 'positional';
+      const k = game.mainCount;
+      const chips = [];
+      if (c.sumEnabled) chips.push(`和值 ${c.sumMin}~${c.sumMax}`);
+      if (c.oddCounts.length) chips.push(`奇偶 ${c.oddCounts.map(o => `${o}:${k - o}`).join('/')}`);
+      if (c.bigCounts.length) chips.push(`大小 ${c.bigCounts.map(b => `${b}:${k - b}`).join('/')}`);
+      if (c.spanEnabled) chips.push(`跨度 ${c.spanMin}~${c.spanMax}`);
+      if (c.consecutiveMode === 'has') chips.push('含连号');
+      else if (c.consecutiveMode === 'none') chips.push('不含连号');
+      if (c.repeatCounts.length) chips.push(`重号 ${c.repeatCounts.join('/')}${isPos ? '位' : '个'}`);
+      if (!isPos && c.acEnabled) chips.push(`AC ${c.acMin}~${c.acMax}`);
+      if (!isPos && c.zoneMode === 'no_empty') chips.push('三区不断区');
+      else if (!isPos && c.zoneMode === 'max_1_empty') chips.push('最多断1区');
+      if (isPos && c.patterns.length) {
+        const patMap = Object.fromEntries((POS_PATTERN_OPTIONS[game.id] || []).map(p => [p.id, p.label]));
+        chips.push(`形态 ${c.patterns.map(p => patMap[p] || p).join('/')}`);
+      }
+      if (isPos && c.sumTails.length) chips.push(`和尾 ${c.sumTails.join('/')}`);
+      if (c.mod012Mode === 'all_present') chips.push('三路全有');
+      else if (isMod012CustomActive(c)) {
+        const parts = [0, 1, 2].filter(r => c.mod012Counts[r]?.length).map(r => `${r}路:${c.mod012Counts[r].join('/')}`);
+        chips.push(`012(${parts.join(' ')})`);
+      }
+      if (c.excludeHistoricalExact) chips.push('排重历史');
+      if (c.lockedMain.length || c.excludedMain.length) {
+        const p = [];
+        if (c.lockedMain.length) p.push(`胆${c.lockedMain.length}`);
+        if (c.excludedMain.length) p.push(`杀${c.excludedMain.length}`);
+        chips.push(p.join('/'));
+      }
+      return chips;
+    }
+
+    function evaluateConstraints(main, spec, game, rawC, ctx) {
+      const c = sanitizeConstraints(rawC, game.id);
+      const isPos = game.type === 'positional';
+      const k = game.mainCount;
+      const safeCtx = ctx || { prevDraw: null, exactMainSet: null };
+      const ana = analyzeDraw({ main, spec: spec || [] }, safeCtx.prevDraw, game);
+      const violations = [];
+      let activeCount = 0;
+
+      if (c.lockedMain.length) {
+        activeCount++;
+        if (isPos) {
+          const need = new Map();
+          const have = new Map();
+          for (const d of c.lockedMain) need.set(d, (need.get(d) || 0) + 1);
+          for (const d of main) have.set(d, (have.get(d) || 0) + 1);
+          const missing = [];
+          for (const [d, cnt] of need.entries()) {
+            if ((have.get(d) || 0) < cnt) missing.push(formatBallNum(d, game));
+          }
+          if (missing.length) violations.push({ key: 'lock', label: '定胆', detail: `缺少${missing.join(',')}` });
+        } else {
+          const mSet = new Set(main);
+          const missing = c.lockedMain.filter(n => !mSet.has(n)).map(n => formatBallNum(n, game));
+          if (missing.length) violations.push({ key: 'lock', label: '定胆', detail: `缺少${missing.join(',')}` });
+        }
+      }
+
+      if (c.excludedMain.length) {
+        activeCount++;
+        const exSet = new Set(c.excludedMain);
+        const hits = main.filter(n => exSet.has(n)).map(n => formatBallNum(n, game));
+        if (hits.length) violations.push({ key: 'exclude', label: '杀号', detail: `包含${[...new Set(hits)].join(',')}` });
+      }
+
+      if (c.sumEnabled) {
+        activeCount++;
+        if (ana.sum < c.sumMin || ana.sum > c.sumMax) {
+          violations.push({ key: 'sum', label: '和值', detail: `${ana.sum}∉${c.sumMin}~${c.sumMax}` });
+        }
+      }
+
+      if (c.oddCounts.length) {
+        activeCount++;
+        if (!c.oddCounts.includes(ana.odd)) {
+          violations.push({ key: 'odd', label: '奇偶', detail: `${ana.odd}:${ana.even}` });
+        }
+      }
+
+      if (c.bigCounts.length) {
+        activeCount++;
+        if (!c.bigCounts.includes(ana.big)) {
+          violations.push({ key: 'big', label: '大小', detail: `${ana.big}:${ana.small}` });
+        }
+      }
+
+      if (c.spanEnabled) {
+        activeCount++;
+        if (ana.span < c.spanMin || ana.span > c.spanMax) {
+          violations.push({ key: 'span', label: '跨度', detail: `${ana.span}∉${c.spanMin}~${c.spanMax}` });
+        }
+      }
+
+      if (c.consecutiveMode !== 'any') {
+        activeCount++;
+        if (c.consecutiveMode === 'has' && !ana.hasConsecutive) {
+          violations.push({ key: 'consecutive', label: '连号', detail: '无连号' });
+        } else if (c.consecutiveMode === 'none' && ana.hasConsecutive) {
+          violations.push({ key: 'consecutive', label: '连号', detail: `含${ana.consecutivePairs}对` });
+        }
+      }
+
+      if (c.repeatCounts.length) {
+        activeCount++;
+        if (safeCtx.prevDraw && !c.repeatCounts.includes(ana.repeatCount)) {
+          violations.push({ key: 'repeat', label: '上期重号', detail: `${ana.repeatCount}${isPos ? '位' : '个'}` });
+        }
+      }
+
+      if (!isPos && c.acEnabled) {
+        activeCount++;
+        if (ana.ac < c.acMin || ana.ac > c.acMax) {
+          violations.push({ key: 'ac', label: 'AC值', detail: `${ana.ac}∉${c.acMin}~${c.acMax}` });
+        }
+      }
+
+      if (!isPos && c.zoneMode !== 'any') {
+        activeCount++;
+        const emptyZ = ana.zones.filter(z => z === 0).length;
+        if (c.zoneMode === 'no_empty' && emptyZ > 0) {
+          violations.push({ key: 'zone', label: '三区', detail: `${ana.zones.join(':')}(断${emptyZ}区)` });
+        } else if (c.zoneMode === 'max_1_empty' && emptyZ > 1) {
+          violations.push({ key: 'zone', label: '三区', detail: `${ana.zones.join(':')}(断${emptyZ}区)` });
+        }
+      }
+
+      if (isPos && c.patterns.length) {
+        activeCount++;
+        if (!c.patterns.includes(ana.patternId)) {
+          violations.push({ key: 'pattern', label: '形态', detail: ana.patternLabel });
+        }
+      }
+
+      if (isPos && c.sumTails.length) {
+        activeCount++;
+        if (!c.sumTails.includes(ana.sumTail)) {
+          violations.push({ key: 'sumTail', label: '和尾', detail: `${ana.sumTail}` });
+        }
+      }
+
+      if (c.mod012Mode === 'all_present') {
+        activeCount++;
+        if (ana.mod012.some(cnt => cnt === 0)) {
+          violations.push({ key: 'mod012', label: '012路', detail: ana.mod012.join(':') });
+        }
+      } else if (isMod012CustomActive(c)) {
+        activeCount++;
+        const bad = [0, 1, 2].some(r => c.mod012Counts[r]?.length && !c.mod012Counts[r].includes(ana.mod012[r]));
+        if (bad) violations.push({ key: 'mod012', label: '012路', detail: ana.mod012.join(':') });
+      }
+
+      if (c.excludeHistoricalExact) {
+        activeCount++;
+        if (safeCtx.exactMainSet && safeCtx.exactMainSet.has(main.join(','))) {
+          violations.push({ key: 'history', label: '排重历史', detail: '与历史期重号' });
+        }
+      }
+
+      const passedCount = activeCount - violations.length;
+      return {
+        activeCount,
+        passedCount,
+        passed: violations.length === 0,
+        violations
+      };
+    }
+
+    function diagnoseConstraintConflicts(game, rawC, ctx) {
+      const c = sanitizeConstraints(rawC, game.id);
+      const isPos = game.type === 'positional';
+      const k = game.mainCount;
+      const safeCtx = ctx || { prevDraw: null, exactMainSet: null };
+      const conflicts = [];
+
+      const exSet = new Set(c.excludedMain);
+      const avail = isPos
+        ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !exSet.has(d))
+        : Array.from({ length: game.mainMax }, (_, i) => i + 1).filter(n => !exSet.has(n));
+
+      const locked = c.lockedMain;
+      const minRequired = isPos ? 1 : k;
+      if (avail.length < minRequired) {
+        conflicts.push(`杀号过多（仅剩 ${avail.length} 个可用号，至少需 ${minRequired} 个）`);
+        return conflicts;
+      }
+      if (locked.length > k) {
+        conflicts.push(`定胆个数 (${locked.length}) 超过每注号码数 (${k})`);
+        return conflicts;
+      }
+
+      const lockSet = new Set(locked);
+      const free = isPos ? avail : avail.filter(n => !lockSet.has(n));
+      const rem = k - locked.length;
+      if (!isPos && free.length < rem) {
+        conflicts.push('可用自由号码不足，请减少杀号或定胆数量');
+        return conflicts;
+      }
+
+      const lockedOdd = locked.filter(x => x % 2 === 1).length;
+      let minOdd, maxOdd;
+      if (isPos) {
+        const hasOdd = avail.some(x => x % 2 === 1);
+        const hasEven = avail.some(x => x % 2 === 0);
+        minOdd = lockedOdd + (hasEven ? 0 : rem);
+        maxOdd = lockedOdd + (hasOdd ? rem : 0);
+      } else {
+        const freeOdd = free.filter(x => x % 2 === 1).length;
+        const freeEven = free.length - freeOdd;
+        minOdd = lockedOdd + Math.max(0, rem - freeEven);
+        maxOdd = lockedOdd + Math.min(rem, freeOdd);
+      }
+      if (c.oddCounts.length && !c.oddCounts.some(o => o >= minOdd && o <= maxOdd)) {
+        conflicts.push(`奇偶比 [${c.oddCounts.map(o => `${o}:${k - o}`).join('/')}] 与当前定胆/杀号冲突（实际奇号可行范围 ${minOdd}~${maxOdd} 个）`);
+      }
+
+      const lockedBig = locked.filter(x => x > game.smallMax).length;
+      let minBig, maxBig;
+      if (isPos) {
+        const hasBig = avail.some(x => x > game.smallMax);
+        const hasSmall = avail.some(x => x <= game.smallMax);
+        minBig = lockedBig + (hasSmall ? 0 : rem);
+        maxBig = lockedBig + (hasBig ? rem : 0);
+      } else {
+        const freeBig = free.filter(x => x > game.smallMax).length;
+        const freeSmall = free.length - freeBig;
+        minBig = lockedBig + Math.max(0, rem - freeSmall);
+        maxBig = lockedBig + Math.min(rem, freeBig);
+      }
+      if (c.bigCounts.length && !c.bigCounts.some(b => b >= minBig && b <= maxBig)) {
+        conflicts.push(`大小比 [${c.bigCounts.map(b => `${b}:${k - b}`).join('/')}] 与当前定胆/杀号冲突（实际大号可行范围 ${minBig}~${maxBig} 个）`);
+      }
+
+      const lockedSum = locked.reduce((a, b) => a + b, 0);
+      const minSum = isPos
+        ? lockedSum + rem * avail[0]
+        : lockedSum + free.slice(0, rem).reduce((a, b) => a + b, 0);
+      const maxSum = isPos
+        ? lockedSum + rem * avail[avail.length - 1]
+        : lockedSum + free.slice(free.length - rem).reduce((a, b) => a + b, 0);
+      if (c.sumEnabled && (minSum > c.sumMax || maxSum < c.sumMin)) {
+        conflicts.push(`和值区间 ${c.sumMin}~${c.sumMax} 超出当前可选池范围 (${minSum}~${maxSum})`);
+      }
+
+      if (isPos && c.sumTails.length) {
+        const loS = c.sumEnabled ? Math.max(minSum, c.sumMin) : minSum;
+        const hiS = c.sumEnabled ? Math.min(maxSum, c.sumMax) : maxSum;
+        let hasTail = false;
+        for (let s = loS; s <= hiS; s++) {
+          if (c.sumTails.includes(s % 10)) { hasTail = true; break; }
+        }
+        if (!hasTail) {
+          conflicts.push(`和尾 [${c.sumTails.join('/')}] 在和值范围 ${loS}~${hiS} 内无可行值`);
+        } else {
+          const allOdd = avail.every(d => d % 2 === 1);
+          const allEven = avail.every(d => d % 2 === 0);
+          if (allEven && c.sumTails.every(t => t % 2 === 1)) {
+            conflicts.push('可用数字全为偶数，和尾不可能为奇数');
+          } else if (allOdd) {
+            const forcedParity = k % 2;
+            if (c.sumTails.every(t => t % 2 !== forcedParity)) {
+              conflicts.push(`可用数字全为奇数，${k}位和值奇偶性与所选和尾冲突`);
+            }
+          }
+        }
+      }
+
+      if (c.spanEnabled) {
+        const lockedSpan = locked.length >= 2 ? Math.max(...locked) - Math.min(...locked) : 0;
+        const minPossibleSpan = isPos ? lockedSpan : Math.max(lockedSpan, k - 1);
+        const maxPossibleSpan = avail[avail.length - 1] - avail[0];
+        if (minPossibleSpan > c.spanMax) {
+          conflicts.push(`跨度上限 ${c.spanMax} 小于最小可能跨度 ${minPossibleSpan}`);
+        }
+        if (maxPossibleSpan < c.spanMin) {
+          conflicts.push(`跨度下限 ${c.spanMin} 大于可用池最大跨度 ${maxPossibleSpan}`);
+        }
+      }
+
+      if (c.mod012Mode === 'all_present') {
+        if (k < 3) {
+          conflicts.push(`每注仅 ${k} 个号，无法三路全有`);
+        } else {
+          let missingFromLock = 0;
+          for (let r = 0; r < 3; r++) {
+            const hasLockedR = locked.some(x => x % 3 === r);
+            const hasAvailR = avail.some(x => x % 3 === r);
+            if (!hasLockedR) missingFromLock++;
+            if (!hasLockedR && !hasAvailR) {
+              conflicts.push(`杀号后缺少除3余${r}的可用号码，无法满足「三路全有」`);
+            }
+          }
+          if (missingFromLock > rem) {
+            conflicts.push('当前定胆后剩余空位不足，无法满足「三路全有」');
+          }
+        }
+      } else if (isMod012CustomActive(c)) {
+        let sumLo = 0;
+        let sumHi = 0;
+        let modBad = false;
+        for (let r = 0; r < 3; r++) {
+          const lockedR = locked.filter(x => x % 3 === r).length;
+          let minR, maxR;
+          if (isPos) {
+            const hasR = avail.some(x => x % 3 === r);
+            const hasOther = avail.some(x => x % 3 !== r);
+            minR = lockedR + (hasOther ? 0 : rem);
+            maxR = lockedR + (hasR ? rem : 0);
+          } else {
+            const freeR = free.filter(x => x % 3 === r).length;
+            const freeOther = free.length - freeR;
+            minR = lockedR + Math.max(0, rem - freeOther);
+            maxR = lockedR + Math.min(rem, freeR);
+          }
+          const allowedR = c.mod012Counts[r]?.length ? c.mod012Counts[r] : null;
+          const validRs = [];
+          for (let v = minR; v <= maxR; v++) {
+            if (!allowedR || allowedR.includes(v)) validRs.push(v);
+          }
+          if (!validRs.length) {
+            conflicts.push(`012路自定义中 ${r}路 允许个数 [${allowedR.join('/')}] 与定胆/杀号冲突（可行范围 ${minR}~${maxR}）`);
+            modBad = true;
+            break;
+          }
+          sumLo += validRs[0];
+          sumHi += validRs[validRs.length - 1];
+        }
+        if (!modBad && (k < sumLo || k > sumHi)) {
+          conflicts.push(`012路自定义各路个数的有效总和范围 (${sumLo}~${sumHi}) 无法凑成 ${k} 个号码`);
+        }
+      }
+
+      if (!isPos && c.zoneMode !== 'any') {
+        let impossibleZones = 0;
+        let lockedZoneCount = 0;
+        let possibleZones = 0;
+        for (let zi = 0; zi < 3; zi++) {
+          const [zLo, zHi] = game.zones[zi];
+          const hasL = locked.some(x => x >= zLo && x <= zHi);
+          const hasF = free.some(x => x >= zLo && x <= zHi);
+          if (hasL) lockedZoneCount++;
+          if (hasL || hasF) possibleZones++;
+          else impossibleZones++;
+        }
+        const maxZones = Math.min(possibleZones, lockedZoneCount + rem);
+        if (c.zoneMode === 'no_empty' && (impossibleZones > 0 || maxZones < 3)) {
+          conflicts.push('当前定胆或杀号导致至少一个区间无号可填，无法满足「三区不断区」');
+        } else if (c.zoneMode === 'max_1_empty' && (impossibleZones > 1 || maxZones < 2)) {
+          conflicts.push('当前定胆或杀号导致至多覆盖 1 个区间，无法满足「最多断1区」');
+        }
+      }
+
+      if (c.repeatCounts.length && safeCtx.prevDraw) {
+        if (!isPos) {
+          const prevSet = new Set(safeCtx.prevDraw.main);
+          const lockedRep = locked.filter(x => prevSet.has(x)).length;
+          const freeRep = free.filter(x => prevSet.has(x)).length;
+          const freeNonRep = free.length - freeRep;
+          const minRep = lockedRep + Math.max(0, rem - freeNonRep);
+          const maxRep = lockedRep + Math.min(rem, freeRep);
+          if (!c.repeatCounts.some(rc => rc >= minRep && rc <= maxRep)) {
+            conflicts.push(`上期重号 [${c.repeatCounts.join('/')}] 与当前定胆/杀号冲突（可行范围 ${minRep}~${maxRep} 个）`);
+          }
+        } else {
+          let maxMatchPos = 0;
+          let forcedMatchPos = 0;
+          for (let p = 0; p < k; p++) {
+            const pd = safeCtx.prevDraw.main[p];
+            if (avail.includes(pd)) maxMatchPos++;
+            if (avail.length === 1 && avail[0] === pd) forcedMatchPos++;
+          }
+          if (!c.repeatCounts.some(rc => rc >= forcedMatchPos && rc <= maxMatchPos)) {
+            conflicts.push(`上期同位重号 [${c.repeatCounts.join('/')}] 与当前杀号冲突（最多可同位重复 ${maxMatchPos} 位）`);
+          }
+        }
+      }
+
+      if (isPos && c.patterns.length) {
+        const lCounts = new Map();
+        for (const d of locked) lCounts.set(d, (lCounts.get(d) || 0) + 1);
+        const lFreq = [...lCounts.values()].sort((a, b2) => b2 - a);
+        const maxLFreq = lFreq[0] || 0;
+        const uniqL = lCounts.size;
+        const spanMinEff = c.spanEnabled ? c.spanMin : 0;
+        const spanMaxEff = c.spanEnabled ? c.spanMax : 9;
+
+        const canPat = pat => {
+          if (k === 3) {
+            if (pat === 'group6') return maxLFreq <= 1 && avail.length >= 3 && spanMaxEff >= 2;
+            if (pat === 'group3') return maxLFreq <= 2 && avail.length >= 2 && spanMaxEff >= 1 && (!c.oddCounts.length || c.oddCounts.some(o => o >= 0 && o <= 3));
+            if (pat === 'leopard') {
+              if (uniqL > 1 || spanMinEff > 0 || c.consecutiveMode === 'has' || c.mod012Mode === 'all_present') return false;
+              const candLeopards = uniqL === 1 ? locked.slice(0, 1) : avail;
+              return candLeopards.some(d => (!c.oddCounts.length || c.oddCounts.includes((d % 2) * 3)) && (!c.bigCounts.length || c.bigCounts.includes((d > 4 ? 1 : 0) * 3)));
+            }
+          } else {
+            const pairCountInLock = lFreq.filter(f => f >= 2).length;
+            if (pat === 'all_diff') return maxLFreq <= 1 && avail.length >= 5 && spanMaxEff >= 4;
+            if (pat === 'one_pair') return maxLFreq <= 2 && pairCountInLock <= 1 && avail.length >= 4 && spanMaxEff >= 1;
+            if (pat === 'two_pair') return maxLFreq <= 2 && uniqL <= 3 && avail.length >= 3 && spanMaxEff >= 1;
+            if (pat === 'three_kind') return maxLFreq <= 3 && uniqL <= 3 && avail.length >= 3 && spanMaxEff >= 1;
+            if (pat === 'high_dup') return avail.length >= 1;
+          }
+          return true;
+        };
+
+        if (!c.patterns.some(canPat)) {
+          const patMap = Object.fromEntries((POS_PATTERN_OPTIONS[game.id] || []).map(p => [p.id, p.label]));
+          const pNames = c.patterns.map(p => patMap[p] || p).join('/');
+          conflicts.push(`所选形态 [${pNames}] 与当前定胆/杀号/跨度或奇偶约束互相冲突`);
+        }
+      }
+
+      return conflicts;
+    }
+
+    function testMainFast(candMain, game, c, ctx, failCounts) {
+      const isPos = game.type === 'positional';
+      const k = game.mainCount;
+      let ok = true;
+      const bump = key => {
+        ok = false;
+        if (failCounts) failCounts[key] = (failCounts[key] || 0) + 1;
+      };
+
+      let sum = 0;
+      let odd = 0;
+      let big = 0;
+      const mod = [0, 0, 0];
+      let minV = Infinity;
+      let maxV = -Infinity;
+      for (let i = 0; i < k; i++) {
+        const x = candMain[i];
+        sum += x;
+        if (x % 2 === 1) odd++;
+        if (x > game.smallMax) big++;
+        mod[x % 3]++;
+        if (x < minV) minV = x;
+        if (x > maxV) maxV = x;
+      }
+
+      if (c.sumEnabled && (sum < c.sumMin || sum > c.sumMax)) bump('sum');
+      if (isPos && c.sumTails.length && !c.sumTails.includes(sum % 10)) bump('sumTail');
+      if (c.oddCounts.length && !c.oddCounts.includes(odd)) bump('odd');
+      if (c.bigCounts.length && !c.bigCounts.includes(big)) bump('big');
+      if (c.spanEnabled && (maxV - minV < c.spanMin || maxV - minV > c.spanMax)) bump('span');
+
+      if (c.mod012Mode === 'all_present') {
+        if (mod[0] === 0 || mod[1] === 0 || mod[2] === 0) bump('mod012');
+      } else if (isMod012CustomActive(c)) {
+        if ((c.mod012Counts[0].length && !c.mod012Counts[0].includes(mod[0])) ||
+            (c.mod012Counts[1].length && !c.mod012Counts[1].includes(mod[1])) ||
+            (c.mod012Counts[2].length && !c.mod012Counts[2].includes(mod[2]))) {
+          bump('mod012');
+        }
+      }
+
+      if (c.consecutiveMode !== 'any') {
+        let hasConsec = false;
+        if (isPos) {
+          const uniq = [...new Set(candMain)].sort((a, b2) => a - b2);
+          for (let i = 1; i < uniq.length; i++) {
+            if (uniq[i] === uniq[i - 1] + 1) { hasConsec = true; break; }
+          }
+        } else {
+          for (let i = 1; i < k; i++) {
+            if (candMain[i] === candMain[i - 1] + 1) { hasConsec = true; break; }
+          }
+        }
+        if ((c.consecutiveMode === 'has' && !hasConsec) || (c.consecutiveMode === 'none' && hasConsec)) bump('consecutive');
+      }
+
+      if (c.repeatCounts.length && ctx && ctx.prevDraw) {
+        let rep = 0;
+        if (isPos) {
+          for (let i = 0; i < k; i++) if (candMain[i] === ctx.prevDraw.main[i]) rep++;
+        } else {
+          const pSet = new Set(ctx.prevDraw.main);
+          for (let i = 0; i < k; i++) if (pSet.has(candMain[i])) rep++;
+        }
+        if (!c.repeatCounts.includes(rep)) bump('repeat');
+      }
+
+      if (isPos) {
+        if (c.patterns.length) {
+          const pat = classifyPositionalPattern(candMain);
+          if (!c.patterns.includes(pat.id)) bump('pattern');
+        }
+      } else {
+        if (c.acEnabled) {
+          const ac = calcAC(candMain);
+          if (ac < c.acMin || ac > c.acMax) bump('ac');
+        }
+        if (c.zoneMode !== 'any') {
+          const zc = [0, 0, 0];
+          for (let i = 0; i < k; i++) {
+            const x = candMain[i];
+            if (x <= game.zones[0][1]) zc[0]++;
+            else if (x <= game.zones[1][1]) zc[1]++;
+            else zc[2]++;
+          }
+          const emp = (zc[0] === 0 ? 1 : 0) + (zc[1] === 0 ? 1 : 0) + (zc[2] === 0 ? 1 : 0);
+          if ((c.zoneMode === 'no_empty' && emp > 0) || (c.zoneMode === 'max_1_empty' && emp > 1)) bump('zone');
+        }
+      }
+
+      if (c.excludeHistoricalExact && ctx && ctx.exactMainSet && ctx.exactMainSet.has(candMain.join(','))) {
+        bump('history');
+      }
+
+      return ok;
+    }
+
+    function passesBalancedSoft(candMain, game, c, th) {
+      const isPos = game.type === 'positional';
+      const sum = candMain.reduce((a, b2) => a + b2, 0);
+      if (!c.sumEnabled) {
+        const sMin = Math.round(th.sumMean - th.sumStd);
+        const sMax = Math.round(th.sumMean + th.sumStd);
+        if (sum < sMin || sum > sMax) return false;
+      }
+      if (!c.oddCounts.length) {
+        const allowedOdd = isPos
+          ? (game.mainCount === 3 ? [1, 2] : [2, 3])
+          : (game.mainCount === 5 ? [2, 3] : [2, 3, 4]);
+        const odd = candMain.filter(x => x % 2 === 1).length;
+        if (!allowedOdd.includes(odd)) return false;
+      }
+      if (isPos) {
+        if (!c.patterns.length) {
+          const outlierPat = game.mainCount === 3 ? 'leopard' : 'high_dup';
+          if (classifyPositionalPattern(candMain).id === outlierPat) return false;
+        }
+      } else {
+        if (!c.acEnabled && calcAC(candMain) < game.typicalAcMin) return false;
+      }
+      return true;
+    }
+
+    function solveP3Exact(avail, c, ctx, game, th, posW, strategy, fast, failCounts) {
+      const k = 3;
+      const lockedNeed = new Array(10).fill(0);
+      for (const d of c.lockedMain) lockedNeed[d]++;
+      const hasLock = c.lockedMain.length > 0;
+      const candidates = [];
+      const softCandidates = [];
+
+      for (let i = 0; i < avail.length; i++) {
+        const a = avail[i];
+        const wa = posW ? Math.max(posW[0][a], 1e-6) : 1;
+        for (let j = 0; j < avail.length; j++) {
+          const b = avail[j];
+          const wab = wa * (posW ? Math.max(posW[1][b], 1e-6) : 1);
+          for (let m = 0; m < avail.length; m++) {
+            const d = avail[m];
+            if (hasLock) {
+              const cnt = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+              cnt[a]++; cnt[b]++; cnt[d]++;
+              let lockOk = true;
+              for (let x = 0; x <= 9; x++) {
+                if (cnt[x] < lockedNeed[x]) { lockOk = false; break; }
+              }
+              if (!lockOk) continue;
+            }
+            const cand = [a, b, d];
+            if (!testMainFast(cand, game, c, ctx, failCounts)) continue;
+            const w = wab * (posW ? Math.max(posW[2][d], 1e-6) : 1);
+            const item = { cand, w };
+            candidates.push(item);
+            if (strategy === 'balanced' && passesBalancedSoft(cand, game, c, th)) softCandidates.push(item);
+          }
+        }
+      }
+
+      const pool = (strategy === 'balanced' && softCandidates.length > 0) ? softCandidates : candidates;
+      if (!pool.length) return null;
+      let totalW = 0;
+      for (const it of pool) totalW += it.w;
+      let r = randFloat(fast) * totalW;
+      for (let i = 0; i < pool.length; i++) {
+        r -= pool[i].w;
+        if (r <= 0) return pool[i].cand;
+      }
+      return pool[pool.length - 1].cand;
+    }
+
+    function solveP5ExactPruned(avail, c, ctx, game, th, posW, strategy, fast, failCounts) {
+      const k = 5;
+      const lockedNeed = new Array(10).fill(0);
+      for (const d of c.lockedMain) lockedNeed[d]++;
+      const lockedDigits = [];
+      for (let d = 0; d <= 9; d++) if (lockedNeed[d] > 0) lockedDigits.push(d);
+      const minD = avail[0];
+      const maxD = avail[avail.length - 1];
+      const curCnt = new Array(10).fill(0);
+      const cur = new Array(5);
+      const onlyAllDiff = c.patterns.length === 1 && c.patterns[0] === 'all_diff';
+
+      let bestHardKey = -Infinity, bestHard = null;
+      let bestSoftKey = -Infinity, bestSoft = null;
+
+      function dfs(pos, curSum) {
+        const rem = k - pos;
+        if (lockedDigits.length) {
+          let deficit = 0;
+          for (let i = 0; i < lockedDigits.length; i++) {
+            const d = lockedDigits[i];
+            if (curCnt[d] < lockedNeed[d]) deficit += lockedNeed[d] - curCnt[d];
+          }
+          if (deficit > rem) return;
+        }
+        if (c.sumEnabled) {
+          if (curSum + rem * maxD < c.sumMin || curSum + rem * minD > c.sumMax) return;
+        }
+        if (pos === k) {
+          const cand = [cur[0], cur[1], cur[2], cur[3], cur[4]];
+          if (!testMainFast(cand, game, c, ctx, failCounts)) return;
+          let w = 1;
+          if (posW) {
+            w = Math.max(posW[0][cand[0]], 1e-6) * Math.max(posW[1][cand[1]], 1e-6) *
+                Math.max(posW[2][cand[2]], 1e-6) * Math.max(posW[3][cand[3]], 1e-6) *
+                Math.max(posW[4][cand[4]], 1e-6);
+          }
+          const key = Math.log(Math.max(randFloat(fast), 1e-12)) / Math.max(w, 1e-9);
+          if (key > bestHardKey) { bestHardKey = key; bestHard = cand; }
+          if (strategy === 'balanced' && passesBalancedSoft(cand, game, c, th)) {
+            if (key > bestSoftKey) { bestSoftKey = key; bestSoft = cand; }
+          }
+          return;
+        }
+        for (let i = 0; i < avail.length; i++) {
+          const d = avail[i];
+          if (onlyAllDiff && curCnt[d] > 0) continue;
+          cur[pos] = d;
+          curCnt[d]++;
+          dfs(pos + 1, curSum + d);
+          curCnt[d]--;
+        }
+      }
+
+      dfs(0, 0);
+      return (strategy === 'balanced' && bestSoft) ? bestSoft : bestHard;
+    }
+
+    function solveLottoExactPruned(free, locked, game, c, ctx, th, mainW, strategy, fast, failCounts) {
+      const k = game.mainCount;
+      const remNeeded = k - locked.length;
+      const lockedSum = locked.reduce((a, b2) => a + b2, 0);
+      const lockedOdd = locked.filter(x => x % 2 === 1).length;
+      const lockedBig = locked.filter(x => x > game.smallMax).length;
+      const lockedMin = locked.length ? Math.min(...locked) : Infinity;
+      const lockedMax = locked.length ? Math.max(...locked) : -Infinity;
+
+      let lockedWeight = 1;
+      if (mainW) {
+        for (const x of locked) lockedWeight *= Math.max(mainW[x - 1], 1e-6);
+      }
+
+      if (remNeeded === 0) {
+        const cand = [...locked].sort((a, b2) => a - b2);
+        return testMainFast(cand, game, c, ctx, failCounts) ? cand : null;
+      }
+
+      const nFree = free.length;
+      const prefSum = new Array(nFree + 1).fill(0);
+      const remOddSuf = new Array(nFree + 1).fill(0);
+      const remBigSuf = new Array(nFree + 1).fill(0);
+      for (let i = 0; i < nFree; i++) prefSum[i + 1] = prefSum[i] + free[i];
+      for (let i = nFree - 1; i >= 0; i--) {
+        remOddSuf[i] = remOddSuf[i + 1] + (free[i] % 2 === 1 ? 1 : 0);
+        remBigSuf[i] = remBigSuf[i + 1] + (free[i] > game.smallMax ? 1 : 0);
+      }
+
+      const picked = new Array(remNeeded);
+      const oddAllowed = c.oddCounts.length ? c.oddCounts : null;
+      const bigAllowed = c.bigCounts.length ? c.bigCounts : null;
+      const maxLeaves = 250000;
+      let leaves = 0;
+      let bestHardKey = -Infinity, bestHard = null;
+      let bestSoftKey = -Infinity, bestSoft = null;
+
+      function dfs(startIdx, depth, curSum, curOdd, curBig, firstPicked, curWeight) {
+        if (leaves >= maxLeaves) return;
+        const need = remNeeded - depth;
+        if (need === 0) {
+          leaves++;
+          const cand = [...locked, ...picked].sort((a, b2) => a - b2);
+          if (!testMainFast(cand, game, c, ctx, failCounts)) return;
+          const key = Math.log(Math.max(randFloat(fast), 1e-12)) / Math.max(curWeight, 1e-9);
+          if (key > bestHardKey) { bestHardKey = key; bestHard = cand; }
+          if (strategy === 'balanced' && passesBalancedSoft(cand, game, c, th)) {
+            if (key > bestSoftKey) { bestSoftKey = key; bestSoft = cand; }
+          }
+          return;
+        }
+        if (nFree - startIdx < need) return;
+
+        if (c.sumEnabled) {
+          const minRemSum = prefSum[startIdx + need] - prefSum[startIdx];
+          const maxRemSum = prefSum[nFree] - prefSum[nFree - need];
+          if (curSum + minRemSum > c.sumMax || curSum + maxRemSum < c.sumMin) return;
+        }
+
+        if (oddAllowed) {
+          const availOdd = remOddSuf[startIdx];
+          const availEven = (nFree - startIdx) - availOdd;
+          const minO = curOdd + Math.max(0, need - availEven);
+          const maxO = curOdd + Math.min(need, availOdd);
+          if (!oddAllowed.some(o => o >= minO && o <= maxO)) return;
+        }
+
+        if (bigAllowed) {
+          const availBig = remBigSuf[startIdx];
+          const availSmall = (nFree - startIdx) - availBig;
+          const minB = curBig + Math.max(0, need - availSmall);
+          const maxB = curBig + Math.min(need, availBig);
+          if (!bigAllowed.some(b => b >= minB && b <= maxB)) return;
+        }
+
+        if (c.spanEnabled) {
+          const prevPickedMax = depth > 0 ? picked[depth - 1] : -Infinity;
+          const minElemBound = Math.min(lockedMin, firstPicked !== null ? firstPicked : free[startIdx]);
+          const maxUpperBound = Math.max(lockedMax, free[nFree - 1]);
+          if (maxUpperBound - minElemBound < c.spanMin) return;
+          if (firstPicked !== null || lockedMin <= free[startIdx]) {
+            const maxLowerBound = Math.max(lockedMax, prevPickedMax, free[startIdx + need - 1]);
+            if (maxLowerBound - minElemBound > c.spanMax) return;
+          }
+        }
+
+        const limit = nFree - need;
+        for (let i = startIdx; i <= limit; i++) {
+          if (leaves >= maxLeaves) break;
+          const val = free[i];
+          picked[depth] = val;
+          const w = mainW ? curWeight * Math.max(mainW[val - 1], 1e-6) : 1;
+          dfs(
+            i + 1,
+            depth + 1,
+            curSum + val,
+            curOdd + (val % 2 === 1 ? 1 : 0),
+            curBig + (val > game.smallMax ? 1 : 0),
+            firstPicked === null ? val : firstPicked,
+            w
+          );
+        }
+      }
+
+      dfs(0, 0, lockedSum, lockedOdd, lockedBig, null, lockedWeight);
+      return (strategy === 'balanced' && bestSoft) ? bestSoft : bestHard;
+    }
+
+    function buildBottleneckError(failCounts) {
+      const entries = Object.entries(failCounts || {}).sort((a, b2) => b2[1] - a[1]);
+      if (!entries.length) {
+        return { main: null, spec: null, error: '未找到同时满足全部约束的组合，请适当放宽条件后重试', bottleneck: [] };
+      }
+      const topLabels = entries.slice(0, 2).map(([k]) => CONSTRAINT_LABELS[k] || k);
+      return {
+        main: null,
+        spec: null,
+        error: `未找到同时满足全部约束的组合，主要卡在：${topLabels.join('、')}（请适当放宽条件后重试）`,
+        bottleneck: topLabels
+      };
+    }
+
     function generateCombo(draws, game, strategy, options = {}) {
       const th = theoreticalStats(game);
-      const locked = options.locked || [];
-      const excluded = options.excluded || [];
       const fast = !!options.fastRng;
-      const sumMin = options.sumMin ?? Math.round(th.sumMean - th.sumStd);
-      const sumMax = options.sumMax ?? Math.round(th.sumMean + th.sumStd);
 
-      if (game.type === 'positional') {
-        if (strategy === 'uniform') {
-          return { main: uniformPositionalSample(game.mainCount, locked, excluded, fast), spec: [] };
+      if (!options.constraints) {
+        const locked = options.locked || [];
+        const excluded = options.excluded || [];
+        const sumMin = options.sumMin ?? Math.round(th.sumMean - th.sumStd);
+        const sumMax = options.sumMax ?? Math.round(th.sumMean + th.sumStd);
+
+        if (game.type === 'positional') {
+          if (strategy === 'uniform') {
+            return { main: uniformPositionalSample(game.mainCount, locked, excluded, fast), spec: [] };
+          }
+          if (strategy === 'balanced') {
+            const allowedOdd = game.mainCount === 3 ? [1, 2] : [2, 3];
+            const outlierPat = game.mainCount === 3 ? 'leopard' : 'high_dup';
+            let bestCand = null;
+            let bestScore = Infinity;
+            for (let attempt = 0; attempt < 400; attempt++) {
+              const cand = uniformPositionalSample(game.mainCount, locked, excluded, fast);
+              const sum = cand.reduce((a, b) => a + b, 0);
+              const odd = cand.filter(x => x % 2 === 1).length;
+              const pat = classifyPositionalPattern(cand);
+              if (sum >= sumMin && sum <= sumMax && allowedOdd.includes(odd) && pat.id !== outlierPat) {
+                return { main: cand, spec: [] };
+              }
+              const sumPen = sum < sumMin ? sumMin - sum : (sum > sumMax ? sum - sumMax : 0);
+              const oddPen = allowedOdd.includes(odd) ? 0 : 12;
+              const patPen = pat.id === outlierPat ? 15 : 0;
+              const score = sumPen + oddPen + patPen;
+              if (score < bestScore) { bestScore = score; bestCand = cand; }
+            }
+            return { main: bestCand || uniformPositionalSample(game.mainCount, locked, excluded, fast), spec: [] };
+          }
+          const posW = options.precomputedWeights || computePositionalModelWeights(draws, game, strategy);
+          return { main: weightedPositionalSample(posW, game.mainCount, locked, excluded, fast), spec: [] };
         }
+
+        if (strategy === 'uniform') {
+          return {
+            main: uniformSample(game.mainMax, game.mainCount, locked, excluded, fast),
+            spec: uniformSample(game.specMax, game.specCount, [], [], fast)
+          };
+        }
+
         if (strategy === 'balanced') {
-          const allowedOdd = game.mainCount === 3 ? [1, 2] : [2, 3];
-          const outlierPat = game.mainCount === 3 ? 'leopard' : 'high_dup';
-          let bestCand = null;
+          const allowedOdd = game.mainCount === 5 ? [2, 3] : [2, 3, 4];
+          let bestCandidate = null;
           let bestScore = Infinity;
           for (let attempt = 0; attempt < 400; attempt++) {
-            const cand = uniformPositionalSample(game.mainCount, locked, excluded, fast);
-            const sum = cand.reduce((a, b) => a + b, 0);
-            const odd = cand.filter(x => x % 2 === 1).length;
-            const pat = classifyPositionalPattern(cand);
-            if (sum >= sumMin && sum <= sumMax && allowedOdd.includes(odd) && pat.id !== outlierPat) {
-              return { main: cand, spec: [] };
+            const candMain = uniformSample(game.mainMax, game.mainCount, locked, excluded, fast);
+            const sum = candMain.reduce((a, b) => a + b, 0);
+            const odd = candMain.filter(x => x % 2 === 1).length;
+            const ac = calcAC(candMain);
+            if (sum >= sumMin && sum <= sumMax && allowedOdd.includes(odd) && ac >= game.typicalAcMin) {
+              return { main: candMain, spec: uniformSample(game.specMax, game.specCount, [], [], fast) };
             }
             const sumPen = sum < sumMin ? sumMin - sum : (sum > sumMax ? sum - sumMax : 0);
-            const oddPen = allowedOdd.includes(odd) ? 0 : 12;
-            const patPen = pat.id === outlierPat ? 15 : 0;
-            const score = sumPen + oddPen + patPen;
-            if (score < bestScore) { bestScore = score; bestCand = cand; }
+            const oddPen = allowedOdd.includes(odd) ? 0 : 25;
+            const acPen = ac < game.typicalAcMin ? (game.typicalAcMin - ac) * 20 : 0;
+            const score = sumPen + oddPen + acPen;
+            if (score < bestScore) { bestScore = score; bestCandidate = candMain; }
           }
-          return { main: bestCand || uniformPositionalSample(game.mainCount, locked, excluded, fast), spec: [] };
+          return {
+            main: bestCandidate || uniformSample(game.mainMax, game.mainCount, locked, excluded, fast),
+            spec: uniformSample(game.specMax, game.specCount, [], [], fast)
+          };
         }
-        const posW = options.precomputedWeights || computePositionalModelWeights(draws, game, strategy);
-        return { main: weightedPositionalSample(posW, game.mainCount, locked, excluded, fast), spec: [] };
-      }
 
-      if (strategy === 'uniform') {
+        const { mainItems, specItems, mainW, specW } = options.precomputedWeights || computeModelWeights(draws, game, strategy);
         return {
-          main: uniformSample(game.mainMax, game.mainCount, locked, excluded, fast),
-          spec: uniformSample(game.specMax, game.specCount, [], [], fast)
+          main: weightedSampleWithoutReplacement(mainItems, mainW, game.mainCount, locked, excluded, fast),
+          spec: weightedSampleWithoutReplacement(specItems, specW, game.specCount, [], [], fast)
         };
       }
 
-      if (strategy === 'balanced') {
-        const allowedOdd = game.mainCount === 5 ? [2, 3] : [2, 3, 4];
-        let bestCandidate = null;
-        let bestScore = Infinity;
-        for (let attempt = 0; attempt < 400; attempt++) {
-          const candMain = uniformSample(game.mainMax, game.mainCount, locked, excluded, fast);
-          const sum = candMain.reduce((a, b) => a + b, 0);
-          const odd = candMain.filter(x => x % 2 === 1).length;
-          const ac = calcAC(candMain);
-          if (sum >= sumMin && sum <= sumMax && allowedOdd.includes(odd) && ac >= game.typicalAcMin) {
-            return { main: candMain, spec: uniformSample(game.specMax, game.specCount, [], [], fast) };
-          }
-          const sumPen = sum < sumMin ? sumMin - sum : (sum > sumMax ? sum - sumMax : 0);
-          const oddPen = allowedOdd.includes(odd) ? 0 : 25;
-          const acPen = ac < game.typicalAcMin ? (game.typicalAcMin - ac) * 20 : 0;
-          const score = sumPen + oddPen + acPen;
-          if (score < bestScore) { bestScore = score; bestCandidate = candMain; }
-        }
-        return {
-          main: bestCandidate || uniformSample(game.mainMax, game.mainCount, locked, excluded, fast),
-          spec: uniformSample(game.specMax, game.specCount, [], [], fast)
-        };
+      const c = sanitizeConstraints(options.constraints, game.id);
+      const ctx = options.constraintCtx || buildConstraintContext(options.allDraws || draws, game);
+      if (countActiveConstraints(c, game) === 0) {
+        return generateCombo(draws, game, strategy, {
+          precomputedWeights: options.precomputedWeights,
+          fastRng: fast
+        });
       }
 
-      const { mainItems, specItems, mainW, specW } = options.precomputedWeights || computeModelWeights(draws, game, strategy);
-      return {
-        main: weightedSampleWithoutReplacement(mainItems, mainW, game.mainCount, locked, excluded, fast),
-        spec: weightedSampleWithoutReplacement(specItems, specW, game.specCount, [], [], fast)
-      };
+      const conflicts = diagnoseConstraintConflicts(game, c, ctx);
+      if (conflicts.length > 0) {
+        return { main: null, spec: null, error: conflicts[0], conflicts };
+      }
+
+      const locked = c.lockedMain;
+      const excluded = c.excludedMain;
+      const failCounts = {};
+
+      if (game.type === 'positional') {
+        const exSet = new Set(excluded);
+        const avail = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !exSet.has(d));
+        const posW = (strategy === 'uniform' || strategy === 'balanced')
+          ? null
+          : (options.precomputedWeights || computePositionalModelWeights(draws, game, strategy));
+
+        if (game.mainCount === 3) {
+          const solved = solveP3Exact(avail, c, ctx, game, th, posW, strategy, fast, failCounts);
+          if (solved) return { main: solved, spec: [] };
+          return buildBottleneckError(failCounts);
+        }
+
+        const maxAttempts = 12000;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const cand = posW
+            ? weightedPositionalSample(posW, game.mainCount, locked, excluded, fast)
+            : uniformPositionalSample(game.mainCount, locked, excluded, fast);
+          if (strategy === 'balanced' && attempt < 2500 && !passesBalancedSoft(cand, game, c, th)) continue;
+          if (testMainFast(cand, game, c, ctx, failCounts)) {
+            return { main: cand, spec: [] };
+          }
+        }
+        const solvedP5 = solveP5ExactPruned(avail, c, ctx, game, th, posW, strategy, fast, failCounts);
+        if (solvedP5) return { main: solvedP5, spec: [] };
+        return buildBottleneckError(failCounts);
+      }
+
+      const exSet = new Set(excluded);
+      const lockSet = new Set(locked);
+      const free = Array.from({ length: game.mainMax }, (_, i) => i + 1).filter(n => !exSet.has(n) && !lockSet.has(n));
+      const weightsObj = (strategy === 'uniform' || strategy === 'balanced')
+        ? null
+        : (options.precomputedWeights || computeModelWeights(draws, game, strategy));
+
+      const sampleSpec = () => weightsObj
+        ? weightedSampleWithoutReplacement(weightsObj.specItems, weightsObj.specW, game.specCount, [], [], fast)
+        : uniformSample(game.specMax, game.specCount, [], [], fast);
+
+      const maxAttempts = 20000;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const candMain = weightsObj
+          ? weightedSampleWithoutReplacement(weightsObj.mainItems, weightsObj.mainW, game.mainCount, locked, excluded, fast)
+          : uniformSample(game.mainMax, game.mainCount, locked, excluded, fast);
+        if (strategy === 'balanced' && attempt < 2500 && !passesBalancedSoft(candMain, game, c, th)) continue;
+        if (testMainFast(candMain, game, c, ctx, failCounts)) {
+          return { main: candMain, spec: sampleSpec() };
+        }
+      }
+
+      const solvedLotto = solveLottoExactPruned(free, locked, game, c, ctx, th, weightsObj ? weightsObj.mainW : null, strategy, fast, failCounts);
+      if (solvedLotto) return { main: solvedLotto, spec: sampleSpec() };
+      return buildBottleneckError(failCounts);
     }
 
     function runBacktest(draws, game, evalCount = 30, trialsPerDraw = 40) {
@@ -1729,10 +2827,13 @@
       statsShape: 'odd',
       strategy: 'balanced',
       genCount: 3,
-      sumMin: null,
-      sumMax: null,
-      lockedMain: [],
-      excludedMain: [],
+      constraintsByGame: {
+        dlt: createDefaultConstraints('dlt'),
+        ssq: createDefaultConstraints('ssq'),
+        p3: createDefaultConstraints('p3'),
+        p5: createDefaultConstraints('p5')
+      },
+      constraintError: '',
       constraintsOpen: false,
       dataLabOpen: false,
       dataMode: 'official',
@@ -1835,6 +2936,34 @@
       try {
         localStorage.setItem('lottery_stats_sync_api_v1', state.syncApiUrl || '');
         if (state.lastSyncStatus) localStorage.setItem('lottery_stats_last_sync_v1', state.lastSyncStatus);
+      } catch (e) {}
+    }
+
+    function getActiveConstraints(gameId = state.gameId) {
+      const gid = GAMES[gameId] ? gameId : 'dlt';
+      if (!state.constraintsByGame[gid]) {
+        state.constraintsByGame[gid] = createDefaultConstraints(gid);
+      }
+      return state.constraintsByGame[gid];
+    }
+
+    function saveConstraints() {
+      try {
+        localStorage.setItem('lottery_stats_constraints_v2_2', JSON.stringify(state.constraintsByGame));
+      } catch (e) {}
+    }
+
+    function loadConstraints() {
+      try {
+        const raw = localStorage.getItem('lottery_stats_constraints_v2_2');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        for (const gid of ['dlt', 'ssq', 'p3', 'p5']) {
+          if (parsed[gid]) {
+            state.constraintsByGame[gid] = sanitizeConstraints(parsed[gid], gid);
+          }
+        }
       } catch (e) {}
     }
 
@@ -2283,8 +3412,7 @@
       state.gameId = gameId;
       state.selectedBall = null;
       state.trendPos = 'all';
-      state.lockedMain = [];
-      state.excludedMain = [];
+      state.constraintError = '';
       if (state.draft && state.draft.gameId !== gameId) state.draft = null;
       state.expandedTicketId = null;
       state.animateLatestCount = 0;
@@ -2293,9 +3421,6 @@
         ? ['odd', 'size', 'pattern', 'mod', 'tail', 'span']
         : ['odd', 'size', 'zone', 'mod', 'ac', 'span'];
       if (!validShapes.includes(state.statsShape)) state.statsShape = 'odd';
-      const th = theoreticalStats(GAMES[gameId]);
-      state.sumMin = Math.round(th.sumMean - th.sumStd);
-      state.sumMax = Math.round(th.sumMean + th.sumStd);
       renderAll();
     }
 
@@ -3487,6 +4612,8 @@
             </div>
           ` : ''}
 
+          ${renderConstraintCheckBadge(draft.main, draft.spec, game, allDraws)}
+
           ${renderDiagnosticsPanel(curFeat, game, winDraws.length, true)}
 
           <div class="flex gap-2">
@@ -3502,23 +4629,56 @@
       `;
     }
 
+    function renderConstraintCheckBadge(main, spec, game, allDraws) {
+      const c = getActiveConstraints(game.id);
+      const activeCount = countActiveConstraints(c, game);
+      if (activeCount === 0) return '';
+      const ctx = buildConstraintContext(allDraws, game);
+      const res = evaluateConstraints(main, spec, game, c, ctx);
+      if (res.passed) {
+        return `<div class="px-2 py-1 rounded-md bg-[var(--content)] border border-[var(--success)] text-[var(--success)] text-xs font-medium tabular-nums">✓ 满足全部已设约束 (${res.passedCount}/${res.activeCount})</div>`;
+      }
+      const vText = res.violations.map(v => `${v.label}(${v.detail})`).join(' · ');
+      return `<div class="px-2 py-1 rounded-md bg-[var(--content)] border border-[var(--warning)] text-[var(--warning)] text-xs leading-relaxed tabular-nums">⚠ 偏离已设约束 (${res.passedCount}/${res.activeCount})：${vText}</div>`;
+    }
+
     function renderModel() {
       const game = GAMES[state.gameId];
       const isPos = game.type === 'positional';
+      const k = game.mainCount;
+      const b = getGameBounds(game);
       const allDraws = getAllDraws();
       const winDraws = getWindowDraws();
-      const th = theoreticalStats(game);
-      if (state.sumMin === null) state.sumMin = Math.round(th.sumMean - th.sumStd);
-      if (state.sumMax === null) state.sumMax = Math.round(th.sumMean + th.sumStd);
+      const ctx = buildConstraintContext(allDraws, game);
+      const c = sanitizeConstraints(getActiveConstraints(game.id), game.id);
+      state.constraintsByGame[game.id] = c;
 
-      const minPossible = isPos ? 0 : (game.mainCount * (game.mainCount + 1)) / 2;
-      const maxPossible = isPos ? 9 * game.mainCount : game.mainCount * game.mainMax - (game.mainCount * (game.mainCount - 1)) / 2;
+      const activeCount = countActiveConstraints(c, game);
+      const activeChips = summarizeActiveConstraints(c, game);
+      const staticConflicts = activeCount > 0 ? diagnoseConstraintConflicts(game, c, ctx) : [];
       const curStrat = STRATEGIES.find(s => s.id === state.strategy) || STRATEGIES[0];
       const bt = state.backtestResult[state.gameId];
       const pickPool = isPos ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : Array.from({ length: game.mainMax }, (_, i) => i + 1);
       const currentList = state.generatedHistory[game.id] || [];
       const flashCount = state.animateLatestCount || 0;
       state.animateLatestCount = 0;
+
+      const pillCls = active => active
+        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold'
+        : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]';
+
+      const oddOptions = Array.from({ length: k + 1 }, (_, i) => i);
+      const sizeOptions = Array.from({ length: k + 1 }, (_, i) => i);
+      const repOptions = Array.from({ length: k + 1 }, (_, i) => i);
+      const sizeNote = isPos ? '大5-9/小0-4' : (game.id === 'dlt' ? '大18-35/小1-17' : '大17-33/小1-16');
+      const prevIssueTxt = ctx.prevDraw ? `对照第${ctx.prevDraw.issue}期` : '暂无对照期';
+      const errorMessages = staticConflicts.length ? staticConflicts : (state.constraintError ? [state.constraintError] : []);
+      const errorBoxHtml = errorMessages.length ? `
+        <div id="constraint-error-box" class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--error)] text-[var(--error)] text-xs leading-relaxed space-y-1">
+          <div class="font-semibold">约束冲突或无解提示：</div>
+          ${errorMessages.map(msg => `<div>• ${msg}</div>`).join('')}
+        </div>
+      ` : '';
 
       document.getElementById('tab-model').innerHTML = `
         <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
@@ -3535,13 +4695,13 @@
 
           <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs leading-relaxed">
             <span class="font-semibold text-[var(--foreground)]">${curStrat.name}：</span>
-            <span class="text-[var(--muted-foreground)]">${curStrat.desc}</span>
+            <span class="text-[var(--muted-foreground)]">${curStrat.desc}${activeCount > 0 ? ' · 已启用约束将严格筛选生效。' : ''}</span>
           </div>
 
           <div class="border border-[var(--border)] rounded-xl overflow-hidden">
-            <button type="button" onclick="toggleConstraints()" class="w-full min-h-[44px] px-3 py-2 bg-[var(--content)] flex items-center justify-between text-xs font-semibold">
-              <span id="constraints-summary">进阶约束与胆杀设置 (和值 ${state.sumMin}-${state.sumMax} · ${state.genCount}注)</span>
-              <span class="text-[var(--muted-foreground)]">${state.constraintsOpen ? '收起 ▲' : '展开 ▼'}</span>
+            <button id="btn-toggle-constraints" type="button" onclick="toggleConstraints()" class="w-full min-h-[44px] px-3 py-2 bg-[var(--content)] flex items-center justify-between gap-2 text-xs font-semibold">
+              <span id="constraints-summary" class="truncate">进阶约束与胆杀设置 (${activeCount > 0 ? `已启用 ${activeCount} 项` : '默认不限'} · ${state.genCount}注)</span>
+              <span class="text-[var(--muted-foreground)] shrink-0">${state.constraintsOpen ? '收起 ▲' : '展开 ▼'}</span>
             </button>
             ${state.constraintsOpen ? `
               <div class="p-3 space-y-3 bg-[var(--card)] border-t border-[var(--border)] text-xs">
@@ -3554,32 +4714,192 @@
                   </div>
                 </div>
 
-                <div class="space-y-1.5">
-                  <div class="flex justify-between">
-                    <span class="font-medium">均衡和值目标下限 / 上限</span>
-                    <span id="sum-range-readout" class="tabular-nums font-semibold">${state.sumMin} ~ ${state.sumMax}</span>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-preset-balanced" type="button" onclick="applyBalancedPreset()" class="min-h-[36px] px-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-semibold">一键常规预设</button>
+                  <button id="btn-reset-constraints" type="button" onclick="resetAllConstraints()" class="min-h-[36px] px-2 rounded-lg bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] font-medium">重置全部不限</button>
+                </div>
+
+                ${errorBoxHtml}
+
+                <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-medium">和值区间</span>
+                    <button type="button" onclick="toggleRangeConstraint('sum')" class="min-h-[28px] px-2.5 rounded-md border tabular-nums ${pillCls(c.sumEnabled)}">
+                      ${c.sumEnabled ? `限定 <span id="sum-range-readout">${c.sumMin} ~ ${c.sumMax}</span>` : '不限（点击限定）'}
+                    </button>
                   </div>
-                  <div class="grid grid-cols-2 gap-3">
-                    <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
-                      <span id="sum-min-label">下限: ${state.sumMin}</span>
-                      <input id="range-sum-min" type="range" min="${minPossible}" max="${Math.round(th.sumMean)}" value="${state.sumMin}" oninput="updateSumRange('min', this.value)" class="accent-[var(--primary)] w-full" />
-                    </label>
-                    <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
-                      <span id="sum-max-label">上限: ${state.sumMax}</span>
-                      <input id="range-sum-max" type="range" min="${Math.round(th.sumMean)}" max="${maxPossible}" value="${state.sumMax}" oninput="updateSumRange('max', this.value)" class="accent-[var(--primary)] w-full" />
-                    </label>
+                  ${c.sumEnabled ? `
+                    <div class="grid grid-cols-2 gap-3">
+                      <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                        <span id="sum-min-label" class="tabular-nums">下限: ${c.sumMin}</span>
+                        <input id="range-sum-min" type="range" min="${b.sumMinBound}" max="${b.sumMaxBound}" value="${c.sumMin}" oninput="updateRangeConstraint('sum', 'min', this.value)" onchange="renderModel()" class="accent-[var(--primary)] w-full" />
+                      </label>
+                      <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                        <span id="sum-max-label" class="tabular-nums">上限: ${c.sumMax}</span>
+                        <input id="range-sum-max" type="range" min="${b.sumMinBound}" max="${b.sumMaxBound}" value="${c.sumMax}" oninput="updateRangeConstraint('sum', 'max', this.value)" onchange="renderModel()" class="accent-[var(--primary)] w-full" />
+                      </label>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+                  <div class="flex items-center justify-between">
+                    <span class="font-medium">奇偶比 (奇:偶，可多选)</span>
+                    <button type="button" onclick="clearConstraintArray('oddCounts')" class="min-h-[28px] px-2 rounded-md border ${pillCls(c.oddCounts.length === 0)}">不限</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${oddOptions.map(o => `
+                      <button type="button" onclick="toggleConstraintChip('oddCounts', ${o})" class="min-h-[32px] px-2.5 rounded-md border tabular-nums ${pillCls(c.oddCounts.includes(o))}">${o}:${k - o}</button>
+                    `).join('')}
                   </div>
                 </div>
 
-                <div class="space-y-1.5">
+                <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
                   <div class="flex items-center justify-between">
-                    <span class="font-medium">${isPos ? '数字0-9' : game.mainLabel}定胆 / 杀号 (点击切换: 正常 → 胆 → 杀)</span>
-                    <button type="button" onclick="resetBallConstraints()" class="text-[var(--link)] font-medium">重置</button>
+                    <span class="font-medium">大小比 (${sizeNote}，可多选)</span>
+                    <button type="button" onclick="clearConstraintArray('bigCounts')" class="min-h-[28px] px-2 rounded-md border ${pillCls(c.bigCounts.length === 0)}">不限</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${sizeOptions.map(bg => `
+                      <button type="button" onclick="toggleConstraintChip('bigCounts', ${bg})" class="min-h-[32px] px-2.5 rounded-md border tabular-nums ${pillCls(c.bigCounts.includes(bg))}">${bg}:${k - bg}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-medium">跨度区间 (最大−最小)</span>
+                    <button type="button" onclick="toggleRangeConstraint('span')" class="min-h-[28px] px-2.5 rounded-md border tabular-nums ${pillCls(c.spanEnabled)}">
+                      ${c.spanEnabled ? `限定 <span id="span-range-readout">${c.spanMin} ~ ${c.spanMax}</span>` : '不限（点击限定）'}
+                    </button>
+                  </div>
+                  ${c.spanEnabled ? `
+                    <div class="grid grid-cols-2 gap-3">
+                      <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                        <span id="span-min-label" class="tabular-nums">下限: ${c.spanMin}</span>
+                        <input id="range-span-min" type="range" min="${b.spanMinBound}" max="${b.spanMaxBound}" value="${c.spanMin}" oninput="updateRangeConstraint('span', 'min', this.value)" onchange="renderModel()" class="accent-[var(--primary)] w-full" />
+                      </label>
+                      <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                        <span id="span-max-label" class="tabular-nums">上限: ${c.spanMax}</span>
+                        <input id="range-span-max" type="range" min="${b.spanMinBound}" max="${b.spanMaxBound}" value="${c.spanMax}" oninput="updateRangeConstraint('span', 'max', this.value)" onchange="renderModel()" class="accent-[var(--primary)] w-full" />
+                      </label>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+                  <div class="font-medium">连号控制</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[['any', '不限'], ['has', '必须含连号'], ['none', '不含连号']].map(([val, lbl]) => `
+                      <button type="button" onclick="setConstraintMode('consecutiveMode', '${val}')" class="min-h-[34px] px-1 rounded-md border ${pillCls(c.consecutiveMode === val)}">${lbl}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-medium">${isPos ? '上期同位重号' : '上期重号个数'} <span class="text-[var(--muted-foreground)] font-normal">(${prevIssueTxt})</span></span>
+                    <button type="button" onclick="clearConstraintArray('repeatCounts')" class="min-h-[28px] px-2 rounded-md border shrink-0 ${pillCls(c.repeatCounts.length === 0)}">不限</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${repOptions.map(rc => `
+                      <button type="button" onclick="toggleConstraintChip('repeatCounts', ${rc})" class="min-h-[32px] px-2.5 rounded-md border tabular-nums ${pillCls(c.repeatCounts.includes(rc))}">${rc}${isPos ? '位' : '个'}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                ${!isPos ? `
+                  <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-medium">AC 值区间 (离散复杂度)</span>
+                      <button type="button" onclick="toggleRangeConstraint('ac')" class="min-h-[28px] px-2.5 rounded-md border tabular-nums ${pillCls(c.acEnabled)}">
+                        ${c.acEnabled ? `限定 <span id="ac-range-readout">${c.acMin} ~ ${c.acMax}</span>` : '不限（点击限定）'}
+                      </button>
+                    </div>
+                    ${c.acEnabled ? `
+                      <div class="grid grid-cols-2 gap-3">
+                        <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                          <span id="ac-min-label" class="tabular-nums">下限: ${c.acMin}</span>
+                          <input id="range-ac-min" type="range" min="${b.acMinBound}" max="${b.acMaxBound}" value="${c.acMin}" oninput="updateRangeConstraint('ac', 'min', this.value)" onchange="renderModel()" class="accent-[var(--primary)] w-full" />
+                        </label>
+                        <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                          <span id="ac-max-label" class="tabular-nums">上限: ${c.acMax}</span>
+                          <input id="range-ac-max" type="range" min="${b.acMinBound}" max="${b.acMaxBound}" value="${c.acMax}" oninput="updateRangeConstraint('ac', 'max', this.value)" onchange="renderModel()" class="accent-[var(--primary)] w-full" />
+                        </label>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+                    <div class="font-medium">三区分布控制</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${[['any', '不限'], ['no_empty', '三区不断区'], ['max_1_empty', '最多断1区']].map(([val, lbl]) => `
+                        <button type="button" onclick="setConstraintMode('zoneMode', '${val}')" class="min-h-[34px] px-1 rounded-md border ${pillCls(c.zoneMode === val)}">${lbl}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+                    <div class="flex items-center justify-between">
+                      <span class="font-medium">号码形态 (可多选)</span>
+                      <button type="button" onclick="clearConstraintArray('patterns')" class="min-h-[28px] px-2 rounded-md border ${pillCls(c.patterns.length === 0)}">不限</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${(POS_PATTERN_OPTIONS[game.id] || []).map(p => `
+                        <button type="button" onclick="toggleConstraintChip('patterns', '${p.id}')" class="min-h-[32px] px-2.5 rounded-md border ${pillCls(c.patterns.includes(p.id))}">${p.label}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+                    <div class="flex items-center justify-between">
+                      <span class="font-medium">和值尾数 (0-9，可多选)</span>
+                      <button type="button" onclick="clearConstraintArray('sumTails')" class="min-h-[28px] px-2 rounded-md border ${pillCls(c.sumTails.length === 0)}">不限</button>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1">
+                      ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `
+                        <button type="button" onclick="toggleConstraintChip('sumTails', ${d})" class="min-h-[32px] rounded-md border tabular-nums ${pillCls(c.sumTails.includes(d))}">${d}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `}
+
+                <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+                  <div class="font-medium">012 路分布 (除3余数 0/1/2)</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[['any', '不限'], ['all_present', '三路全有'], ['custom', '按路自定义']].map(([val, lbl]) => `
+                      <button type="button" onclick="setConstraintMode('mod012Mode', '${val}')" class="min-h-[34px] px-1 rounded-md border ${pillCls(c.mod012Mode === val)}">${lbl}</button>
+                    `).join('')}
+                  </div>
+                  ${c.mod012Mode === 'custom' ? `
+                    <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+                      ${[0, 1, 2].map(r => `
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="font-semibold text-[var(--muted-foreground)] shrink-0">${r}路:</span>
+                          <button type="button" onclick="clearMod012Row(${r})" class="min-h-[28px] px-2 rounded-md border ${pillCls(c.mod012Counts[r].length === 0)}">不限</button>
+                          ${oddOptions.map(cnt => `
+                            <button type="button" onclick="toggleMod012Count(${r}, ${cnt})" class="min-h-[28px] px-2 rounded-md border tabular-nums ${pillCls(c.mod012Counts[r].includes(cnt))}">${cnt}</button>
+                          `).join('')}
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+                  <span class="font-medium">排除近 ${allDraws.length} 期已开${isPos ? '直选' : '主号'}完全重复</span>
+                  <button type="button" onclick="toggleExcludeHistorical()" class="min-h-[32px] px-2.5 rounded-md border shrink-0 ${pillCls(c.excludeHistoricalExact)}">${c.excludeHistoricalExact ? '已开启' : '未开启'}</button>
+                </div>
+
+                <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+                  <div class="flex items-center justify-between">
+                    <span class="font-medium">${isPos ? '数字0-9' : game.mainLabel}定胆 / 杀号 (正常 → 胆 → 杀)</span>
+                    <button type="button" onclick="resetBallLocksOnly()" class="text-[var(--link)] font-medium">清空胆杀</button>
                   </div>
                   <div class="grid ${isPos ? 'grid-cols-5' : 'grid-cols-7'} gap-1">
                     ${pickPool.map(n => {
-                      const isLocked = state.lockedMain.includes(n);
-                      const isExcluded = state.excludedMain.includes(n);
+                      const isLocked = c.lockedMain.includes(n);
+                      const isExcluded = c.excludedMain.includes(n);
                       const cls = isLocked
                         ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-bold'
                         : isExcluded
@@ -3588,14 +4908,22 @@
                       return `<button type="button" onclick="cycleBallConstraint(${n})" class="min-h-[34px] rounded-md border text-xs tabular-nums ${cls}">${formatBallNum(n, game)}</button>`;
                     }).join('')}
                   </div>
-                  <div class="text-[var(--muted-foreground)] tabular-nums">已定胆 ${state.lockedMain.length}/${game.mainCount - 1} · 已杀号 ${state.excludedMain.length}${isPos ? ' (各位置均避开杀号)' : ''}</div>
+                  <div class="text-[var(--muted-foreground)] tabular-nums">已定胆 ${c.lockedMain.length}/${game.mainCount - 1} · 已杀号 ${c.excludedMain.length}${isPos ? ' (各位置均避开杀号)' : ''}</div>
                 </div>
               </div>
             ` : ''}
           </div>
 
+          ${!state.constraintsOpen && activeChips.length ? `
+            <div class="flex flex-wrap gap-1">
+              ${activeChips.map(ch => `<span class="px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] tabular-nums">${ch}</span>`).join('')}
+            </div>
+          ` : ''}
+
+          ${!state.constraintsOpen ? errorBoxHtml : ''}
+
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="handleGenerate()" class="flex-1 min-h-[46px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold transition-opacity active:opacity-90 whitespace-nowrap">
+            <button id="btn-generate" type="button" onclick="handleGenerate()" class="flex-1 min-h-[46px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold transition-opacity active:opacity-90 whitespace-nowrap">
               生成推演 (${state.genCount}注)
             </button>
             <button id="btn-custom-draft" type="button" onclick="openCustomDraft()" class="min-h-[46px] px-3 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-bold whitespace-nowrap">
@@ -3630,6 +4958,7 @@
                     </div>
                   </div>
                   <div>${renderInteractiveBallsRow(item.main, item.spec, itemGame, { size: 'sm', animate: idx < flashCount, mode: 'card', ticketId: item.id })}</div>
+                  ${renderConstraintCheckBadge(item.main, item.spec, itemGame, allDraws)}
                   ${renderDiagnosticsPanel(feat, itemGame, winDraws.length, isExpanded)}
                 </div>
               `;
@@ -3748,23 +5077,149 @@
       if (bt) requestAnimationFrame(drawBacktestCanvas);
     }
 
-    function setStrategy(id) { state.strategy = id; renderModel(); }
+    function setStrategy(id) { state.strategy = id; state.constraintError = ''; renderModel(); }
     function toggleConstraints() { state.constraintsOpen = !state.constraintsOpen; renderModel(); }
     function toggleDataLab() { state.dataLabOpen = !state.dataLabOpen; renderModel(); }
     function setGenCount(cnt) { state.genCount = cnt; renderModel(); }
 
-    function updateSumRange(which, val) {
+    function toggleRangeConstraint(kind) {
+      const game = GAMES[state.gameId];
+      const b = getGameBounds(game);
+      const th = theoreticalStats(game);
+      const c = getActiveConstraints(game.id);
+      if (kind === 'sum') {
+        c.sumEnabled = !c.sumEnabled;
+        if (c.sumEnabled && c.sumMin === b.sumMinBound && c.sumMax === b.sumMaxBound) {
+          c.sumMin = Math.max(b.sumMinBound, Math.round(th.sumMean - th.sumStd));
+          c.sumMax = Math.min(b.sumMaxBound, Math.round(th.sumMean + th.sumStd));
+        }
+      } else if (kind === 'span') {
+        c.spanEnabled = !c.spanEnabled;
+        if (c.spanEnabled && c.spanMin === b.spanMinBound && c.spanMax === b.spanMaxBound) {
+          const preset = createBalancedPresetConstraints(game.id);
+          c.spanMin = preset.spanMin;
+          c.spanMax = preset.spanMax;
+        }
+      } else if (kind === 'ac' && game.type !== 'positional') {
+        c.acEnabled = !c.acEnabled;
+        if (c.acEnabled && c.acMin === b.acMinBound && c.acMax === b.acMaxBound) {
+          c.acMin = game.typicalAcMin;
+          c.acMax = b.acMaxBound;
+        }
+      }
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+    }
+
+    function updateRangeConstraint(kind, which, val) {
+      const game = GAMES[state.gameId];
+      const b = getGameBounds(game);
+      const c = getActiveConstraints(game.id);
       const v = Number(val);
-      if (which === 'min') state.sumMin = Math.min(v, state.sumMax);
-      else state.sumMax = Math.max(v, state.sumMin);
-      const r = document.getElementById('sum-range-readout');
-      const lMin = document.getElementById('sum-min-label');
-      const lMax = document.getElementById('sum-max-label');
-      const sumEl = document.getElementById('constraints-summary');
-      if (r) r.textContent = `${state.sumMin} ~ ${state.sumMax}`;
-      if (lMin) lMin.textContent = `下限: ${state.sumMin}`;
-      if (lMax) lMax.textContent = `上限: ${state.sumMax}`;
-      if (sumEl) sumEl.textContent = `进阶约束与胆杀设置 (和值 ${state.sumMin}-${state.sumMax} · ${state.genCount}注)`;
+      if (!Number.isFinite(v)) return;
+      let minVal, maxVal, loB, hiB;
+      if (kind === 'sum') {
+        loB = b.sumMinBound; hiB = b.sumMaxBound;
+        c.sumMin = Math.max(loB, Math.min(hiB, which === 'min' ? Math.min(v, c.sumMax) : c.sumMin));
+        c.sumMax = Math.max(c.sumMin, Math.min(hiB, which === 'max' ? Math.max(v, c.sumMin) : c.sumMax));
+        minVal = c.sumMin; maxVal = c.sumMax;
+      } else if (kind === 'span') {
+        loB = b.spanMinBound; hiB = b.spanMaxBound;
+        c.spanMin = Math.max(loB, Math.min(hiB, which === 'min' ? Math.min(v, c.spanMax) : c.spanMin));
+        c.spanMax = Math.max(c.spanMin, Math.min(hiB, which === 'max' ? Math.max(v, c.spanMin) : c.spanMax));
+        minVal = c.spanMin; maxVal = c.spanMax;
+      } else if (kind === 'ac' && game.type !== 'positional') {
+        loB = b.acMinBound; hiB = b.acMaxBound;
+        c.acMin = Math.max(loB, Math.min(hiB, which === 'min' ? Math.min(v, c.acMax) : c.acMin));
+        c.acMax = Math.max(c.acMin, Math.min(hiB, which === 'max' ? Math.max(v, c.acMin) : c.acMax));
+        minVal = c.acMin; maxVal = c.acMax;
+      } else {
+        return;
+      }
+      state.constraintError = '';
+      saveConstraints();
+      const r = document.getElementById(`${kind}-range-readout`);
+      const lMin = document.getElementById(`${kind}-min-label`);
+      const lMax = document.getElementById(`${kind}-max-label`);
+      if (r) r.textContent = `${minVal} ~ ${maxVal}`;
+      if (lMin) lMin.textContent = `下限: ${minVal}`;
+      if (lMax) lMax.textContent = `上限: ${maxVal}`;
+    }
+
+    function toggleConstraintChip(field, val) {
+      const c = getActiveConstraints(state.gameId);
+      if (!Array.isArray(c[field])) c[field] = [];
+      const idx = c[field].indexOf(val);
+      if (idx === -1) c[field].push(val);
+      else c[field].splice(idx, 1);
+      if (typeof val === 'number') c[field].sort((a, b2) => a - b2);
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+    }
+
+    function clearConstraintArray(field) {
+      const c = getActiveConstraints(state.gameId);
+      c[field] = [];
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+    }
+
+    function setConstraintMode(field, val) {
+      const c = getActiveConstraints(state.gameId);
+      c[field] = val;
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+    }
+
+    function toggleMod012Count(residue, cnt) {
+      const c = getActiveConstraints(state.gameId);
+      c.mod012Mode = 'custom';
+      const arr = c.mod012Counts[residue] || [];
+      const idx = arr.indexOf(cnt);
+      if (idx === -1) arr.push(cnt);
+      else arr.splice(idx, 1);
+      arr.sort((a, b2) => a - b2);
+      c.mod012Counts[residue] = arr;
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+    }
+
+    function clearMod012Row(residue) {
+      const c = getActiveConstraints(state.gameId);
+      c.mod012Counts[residue] = [];
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+    }
+
+    function toggleExcludeHistorical() {
+      const c = getActiveConstraints(state.gameId);
+      c.excludeHistoricalExact = !c.excludeHistoricalExact;
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+    }
+
+    function applyBalancedPreset() {
+      const cur = getActiveConstraints(state.gameId);
+      state.constraintsByGame[state.gameId] = createBalancedPresetConstraints(state.gameId, cur);
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+      showToast(`已载入 ${GAMES[state.gameId].shortName} 常规约束预设`);
+    }
+
+    function resetAllConstraints() {
+      state.constraintsByGame[state.gameId] = createDefaultConstraints(state.gameId);
+      state.constraintError = '';
+      saveConstraints();
+      renderModel();
+      showToast(`已重置 ${GAMES[state.gameId].shortName} 全部约束为不限`);
     }
 
     function copyGenerated(id) {
@@ -3941,64 +5396,110 @@
 
     function cycleBallConstraint(num) {
       const game = GAMES[state.gameId];
-      const inLock = state.lockedMain.indexOf(num);
-      const inEx = state.excludedMain.indexOf(num);
+      const c = getActiveConstraints(game.id);
+      const inLock = c.lockedMain.indexOf(num);
+      const inEx = c.excludedMain.indexOf(num);
       if (inLock === -1 && inEx === -1) {
-        if (state.lockedMain.length < game.mainCount - 1) state.lockedMain.push(num);
-        else state.excludedMain.push(num);
+        if (c.lockedMain.length < game.mainCount - 1) c.lockedMain.push(num);
+        else c.excludedMain.push(num);
       } else if (inLock !== -1) {
-        state.lockedMain.splice(inLock, 1);
-        state.excludedMain.push(num);
+        c.lockedMain.splice(inLock, 1);
+        c.excludedMain.push(num);
       } else {
-        state.excludedMain.splice(inEx, 1);
+        c.excludedMain.splice(inEx, 1);
       }
+      if (game.type !== 'positional') c.lockedMain.sort((a, b2) => a - b2);
+      c.excludedMain.sort((a, b2) => a - b2);
+      state.constraintError = '';
+      saveConstraints();
       renderModel();
     }
 
-    function resetBallConstraints() {
-      const th = theoreticalStats(GAMES[state.gameId]);
-      state.lockedMain = [];
-      state.excludedMain = [];
-      state.sumMin = Math.round(th.sumMean - th.sumStd);
-      state.sumMax = Math.round(th.sumMean + th.sumStd);
+    function resetBallLocksOnly() {
+      const c = getActiveConstraints(state.gameId);
+      c.lockedMain = [];
+      c.excludedMain = [];
+      state.constraintError = '';
+      saveConstraints();
       renderModel();
+      showToast('已清空当前定胆与杀号');
     }
 
     function handleGenerate() {
       const game = GAMES[state.gameId];
       const winDraws = getWindowDraws();
+      const allDraws = getAllDraws();
+      const c = sanitizeConstraints(getActiveConstraints(game.id), game.id);
+      state.constraintsByGame[game.id] = c;
+      const ctx = buildConstraintContext(allDraws, game);
+      const activeCount = countActiveConstraints(c, game);
       const stratObj = STRATEGIES.find(s => s.id === state.strategy);
-      const poolSize = game.type === 'positional' ? 10 : game.mainMax;
-      const minRequired = game.type === 'positional' ? 1 : game.mainCount;
-      const availablePool = poolSize - state.excludedMain.length;
-      if (availablePool < minRequired) {
-        showToast('杀号过多，剩余号码不足以构成一注');
-        return;
+
+      if (activeCount > 0) {
+        const conflicts = diagnoseConstraintConflicts(game, c, ctx);
+        if (conflicts.length > 0) {
+          state.constraintError = conflicts[0];
+          renderModel();
+          showToast(conflicts[0]);
+          return;
+        }
       }
+
+      const needsWeights = state.strategy === 'hot_ema' || state.strategy === 'cold_reversion' || state.strategy === 'markov';
+      const precomputedWeights = needsWeights
+        ? (game.type === 'positional' ? computePositionalModelWeights(winDraws, game, state.strategy) : computeModelWeights(winDraws, game, state.strategy))
+        : null;
+
       const newItems = [];
+      const seenBatch = new Set();
       for (let i = 0; i < state.genCount; i++) {
-        const res = generateCombo(winDraws, game, state.strategy, {
-          locked: state.lockedMain,
-          excluded: state.excludedMain,
-          sumMin: state.sumMin,
-          sumMax: state.sumMax
-        });
+        let chosenRes = null;
+        for (let retry = 0; retry < 4; retry++) {
+          const res = generateCombo(winDraws, game, state.strategy, {
+            constraints: c,
+            constraintCtx: ctx,
+            allDraws,
+            precomputedWeights
+          });
+          if (!res || res.error || !res.main) {
+            if (!chosenRes) {
+              const errMsg = (res && res.error) || '未找到满足全部约束的号码组合，请适当放宽条件';
+              state.constraintError = errMsg;
+              renderModel();
+              showToast(errMsg);
+              return;
+            }
+            break;
+          }
+          if (!chosenRes) chosenRes = res;
+          const key = `${res.main.join(',')}#${res.spec.join(',')}`;
+          if (!seenBatch.has(key)) {
+            chosenRes = res;
+            seenBatch.add(key);
+            break;
+          }
+        }
         newItems.push({
           id: makeTicketId(),
           gameId: game.id,
           gameName: game.shortName,
           stratName: stratObj.name,
           originStratName: '',
-          main: res.main,
-          spec: res.spec,
+          main: chosenRes.main,
+          spec: chosenRes.spec,
           createdAt: Date.now()
         });
       }
+
+      state.constraintError = '';
       const existing = state.generatedHistory[game.id] || [];
       state.generatedHistory[game.id] = [...newItems, ...existing].slice(0, 20);
       state.animateLatestCount = newItems.length;
       saveGeneratedHistory();
       renderModel();
+      if (activeCount > 0) {
+        showToast(`已按 ${activeCount} 项约束严格生成 ${newItems.length} 注`);
+      }
     }
 
     function clearGenerated() {
@@ -4666,10 +6167,8 @@
     initTheme();
     loadCustomAdds();
     loadGeneratedHistory();
+    loadConstraints();
     loadSyncConfig();
-    const initTh = theoreticalStats(GAMES[state.gameId]);
-    state.sumMin = Math.round(initTh.sumMean - initTh.sumStd);
-    state.sumMax = Math.round(initTh.sumMean + initTh.sumStd);
     renderAll();
 
     window.addEventListener('themechange', drawAllActiveCanvases);
