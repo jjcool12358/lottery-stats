@@ -101,6 +101,36 @@ async function fetchFromSina(gameId) {
   return { source: 'sina-trend', draws };
 }
 
+const HUINIAO_TYPE_MAP = { dlt: 'dlt', ssq: 'ssq', p3: 'pls', p5: 'plw' };
+
+async function fetchFromHuiniao(gameId, count) {
+  const htype = HUINIAO_TYPE_MAP[gameId];
+  if (!htype) throw new Error(`Unsupported Huiniao game: ${gameId}`);
+  const limit = Math.max(10, Math.min(100, Number(count) || 30));
+  const text = await fetchText(`https://api.huiniao.top/interface/home/lotteryHistory?type=${htype}&page=1&limit=${limit}&_t=${Date.now()}`);
+  const json = JSON.parse(text);
+  if (!json || Number(json.code) !== 1) throw new Error(`Huiniao ${gameId} failed`);
+  const items = [...(Array.isArray(json.data?.data?.list) ? json.data.data.list : [])];
+  if (json.data?.last && typeof json.data.last === 'object') items.unshift(json.data.last);
+  const raw = items.map(it => {
+    const issue = String(it?.code || '').trim();
+    const date = String(it?.day || it?.open_time || '').slice(0, 10);
+    if (gameId === 'dlt') {
+      return { issue, date, main: [it.one, it.two, it.three, it.four, it.five].map(Number), spec: [it.six, it.seven].map(Number) };
+    }
+    if (gameId === 'ssq') {
+      return { issue, date, main: [it.one, it.two, it.three, it.four, it.five, it.six].map(Number), spec: [it.seven].map(Number) };
+    }
+    if (gameId === 'p3') {
+      return { issue, date, main: [it.one, it.two, it.three].map(Number), spec: [] };
+    }
+    return { issue, date, main: [it.one, it.two, it.three, it.four, it.five].map(Number), spec: [] };
+  });
+  const draws = validateAndNormalizeDraws(raw, gameId);
+  if (!draws.length) throw new Error(`Huiniao ${gameId} empty`);
+  return { source: 'huiniao-api', draws };
+}
+
 async function fetchSportteryFallback(gameId, gameNo, count) {
   const rule = GAME_RULES[gameId];
   const text = await fetchText(
@@ -170,12 +200,17 @@ async function fetchGame(gameId, count) {
     const res = await fetchFromSina(gameId);
     return { source: res.source, draws: res.draws.slice(-count) };
   } catch {
-    const res = gameId === 'dlt'
-      ? await fetchDltFallback(count)
-      : gameId === 'ssq'
-        ? await fetchSsqFallback(count)
-        : await fetchSportteryFallback(gameId, gameId === 'p3' ? '35' : '350133', count);
-    return { source: res.source, draws: res.draws.slice(-count) };
+    try {
+      const res = await fetchFromHuiniao(gameId, count);
+      return { source: res.source, draws: res.draws.slice(-count) };
+    } catch {
+      const res = gameId === 'dlt'
+        ? await fetchDltFallback(count)
+        : gameId === 'ssq'
+          ? await fetchSsqFallback(count)
+          : await fetchSportteryFallback(gameId, gameId === 'p3' ? '35' : '350133', count);
+      return { source: res.source, draws: res.draws.slice(-count) };
+    }
   }
 }
 

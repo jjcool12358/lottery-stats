@@ -118,6 +118,39 @@ async function fetchFromSina(gameId) {
   return { source: 'sina-trend', draws };
 }
 
+const HUINIAO_TYPE_MAP = { dlt: 'dlt', ssq: 'ssq', p3: 'pls', p5: 'plw' };
+
+async function fetchFromHuiniao(gameId, count = 30) {
+  const htype = HUINIAO_TYPE_MAP[gameId];
+  if (!htype) throw new Error(`Unsupported Huiniao game: ${gameId}`);
+  const limit = Math.max(10, Math.min(100, Number(count) || 30));
+  const url = `https://api.huiniao.top/interface/home/lotteryHistory?type=${htype}&page=1&limit=${limit}&_t=${Date.now()}`;
+  const text = await fetchWithTimeout(url, {});
+  const json = JSON.parse(text);
+  if (!json || Number(json.code) !== 1) {
+    throw new Error(`Huiniao ${gameId} failed: ${json?.info || json?.code}`);
+  }
+  const items = [...(Array.isArray(json.data?.data?.list) ? json.data.data.list : [])];
+  if (json.data?.last && typeof json.data.last === 'object') items.unshift(json.data.last);
+  const raw = items.map(it => {
+    const issue = String(it?.code || '').trim();
+    const date = String(it?.day || it?.open_time || '').slice(0, 10);
+    if (gameId === 'dlt') {
+      return { issue, date, main: [it.one, it.two, it.three, it.four, it.five].map(Number), spec: [it.six, it.seven].map(Number) };
+    }
+    if (gameId === 'ssq') {
+      return { issue, date, main: [it.one, it.two, it.three, it.four, it.five, it.six].map(Number), spec: [it.seven].map(Number) };
+    }
+    if (gameId === 'p3') {
+      return { issue, date, main: [it.one, it.two, it.three].map(Number), spec: [] };
+    }
+    return { issue, date, main: [it.one, it.two, it.three, it.four, it.five].map(Number), spec: [] };
+  });
+  const draws = validateAndNormalizeDraws(raw, gameId);
+  if (draws.length === 0) throw new Error(`Huiniao ${gameId} returned empty dataset`);
+  return { source: 'huiniao-api', draws };
+}
+
 async function fetchSportteryGame(gameId, gameNo, count) {
   const rule = GAME_RULES[gameId];
   const url = `https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=${gameNo}&provinceId=0&pageSize=${count}&isVerify=1&pageNo=1`;
@@ -193,10 +226,10 @@ async function fetchLatestGame(gameId, count, force = false) {
   }
 
   const attempts = gameId === 'dlt'
-    ? [() => fetchFromSina('dlt'), () => fetchSportteryGame('dlt', '85', count), () => fetchDltFromFjtc()]
+    ? [() => fetchFromSina('dlt'), () => fetchFromHuiniao('dlt', count), () => fetchSportteryGame('dlt', '85', count), () => fetchDltFromFjtc()]
     : gameId === 'ssq'
-      ? [() => fetchFromSina('ssq'), () => fetchSsqFromCwl(count)]
-      : [() => fetchFromSina(gameId), () => fetchSportteryGame(gameId, gameId === 'p3' ? '35' : '350133', count)];
+      ? [() => fetchFromSina('ssq'), () => fetchFromHuiniao('ssq', count), () => fetchSsqFromCwl(count)]
+      : [() => fetchFromSina(gameId), () => fetchFromHuiniao(gameId, count), () => fetchSportteryGame(gameId, gameId === 'p3' ? '35' : '350133', count)];
 
   const errors = [];
   for (const fn of attempts) {
